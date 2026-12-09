@@ -1,8 +1,8 @@
 {
   "source": "fund-flow-treasure-kabukazidou",
   "logic": "score=fundFlow×28%+treasure×18%+kabu×34%+confirmation×20%+themeBonus-overheatPenalty; ETF/指数連動-4; 統合銘柄ランキング向けに個別株優先（非ETF/REIT/連動を上位に）; 買い候補はRSI≤65・個別株のみ; 損切/利確=ATR14ベース(-2.0/+3.5, バックテスト較正済); fundFlowに海外投資家4週需給±5(投資部門別TSEPrime); 全市場発掘(market-discovery)上位5銘柄を治験合流; 25日線の下では過熱していない銘柄の買い目標を0.5%下に縮める",
-  "updatedAt": "2026-12-09T15:21:39.820Z",
-  "marketUpdatedAt": "2026-12-09T15:21:08.923Z",
+  "updatedAt": "2026-12-09T20:21:43.514Z",
+  "marketUpdatedAt": "2026-12-09T20:21:30.770Z",
   "marketRegime": {
     "index": "TOPIX連動(1306)",
     "current": 406.6,
@@ -16,7 +16,7 @@
   "winRateCalibration": "backtest atr / 地合いフィルタOFF(本番同等) / 4212件",
   "investorFlows": {
     "section": "TSEPrime",
-    "updatedAt": "2026-12-09T15:20:21.549Z",
+    "updatedAt": "2026-12-09T20:20:40.355Z",
     "weeks": [
       {
         "stDate": "2026-09-07",
@@ -1013,7 +1013,7 @@
       "financial": {
         "ticker": "6902",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:01.242Z",
+        "updatedAt": "2026-12-09T20:21:28.889Z",
         "latestStatement": {
           "disclosedDate": "2026-10-29",
           "disclosedTime": "11:10:00",
@@ -1650,7 +1650,7 @@
       "financial": {
         "ticker": "7203",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:11.575Z",
+        "updatedAt": "2026-12-09T20:21:30.770Z",
         "latestStatement": {
           "disclosedDate": "2026-11-05",
           "disclosedTime": "13:55:00",
@@ -1749,6 +1749,134 @@
         "deviation": -0.85,
         "rsi": 47.7,
         "volumeRatio": 0.74,
+        "trendOk": true,
+        "pullbackOk": true,
+        "volumeOk": false
+      }
+    },
+    {
+      "code": "8058",
+      "name": "三菱商事",
+      "score": 69,
+      "flowScore": 41,
+      "treasureScore": 78,
+      "kabuScore": 77,
+      "confirmationScore": 74,
+      "themeFlowBonus": 2,
+      "overheatPenalty": 0,
+      "signal": "確認候補",
+      "price": 5250,
+      "date": "2026-12-09",
+      "theme": "商社 / 低PBR",
+      "themeIds": [
+        "jp-trading-houses",
+        "jp-low-pbr"
+      ],
+      "type": "大型株",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": {
+        "ticker": "8058",
+        "source": "jquants-fins-statements",
+        "updatedAt": "2026-12-08T16:53:03.582Z",
+        "latestStatement": {
+          "disclosedDate": "2026-11-04",
+          "disclosedTime": "14:00:00",
+          "localCode": "80580",
+          "documentType": "2QFinancialStatements_Consolidated_IFRS",
+          "period": "2Q",
+          "fiscalYearEnd": "2027-03-31",
+          "periodEnd": "2026-09-30",
+          "netSales": 10410423000000,
+          "operatingProfit": null,
+          "ordinaryProfit": null,
+          "profit": 619696000000,
+          "eps": 169.21,
+          "forecastNetSales": null,
+          "forecastOperatingProfit": null,
+          "forecastProfit": 1200000000000,
+          "forecastEps": 330.43,
+          "expectedProgressPct": 50,
+          "profitProgressPct": 51.6,
+          "epsProgressPct": 51.2,
+          "netSalesProgressPct": null,
+          "operatingProfitProgressPct": null,
+          "progressBasis": 51.6,
+          "progressVsExpectedPct": 1.6
+        }
+      },
+      "buy": 5171,
+      "tp": 5645,
+      "sl": 4900,
+      "rr": 1.75,
+      "winRate": 82,
+      "winRateCalibrated": 44,
+      "checks": {
+        "score": 74,
+        "passed": 3,
+        "earnings": {
+          "score": 82,
+          "ok": true,
+          "label": "実決算良好",
+          "reason": "決算日 2026-11-04 / EPS 169.21 / 進捗 51.6% / 期待比 1.6pt",
+          "actual": {
+            "disclosedDate": "2026-11-04",
+            "disclosedTime": "14:00:00",
+            "localCode": "80580",
+            "documentType": "2QFinancialStatements_Consolidated_IFRS",
+            "period": "2Q",
+            "fiscalYearEnd": "2027-03-31",
+            "periodEnd": "2026-09-30",
+            "netSales": 10410423000000,
+            "operatingProfit": null,
+            "ordinaryProfit": null,
+            "profit": 619696000000,
+            "eps": 169.21,
+            "forecastNetSales": null,
+            "forecastOperatingProfit": null,
+            "forecastProfit": 1200000000000,
+            "forecastEps": 330.43,
+            "expectedProgressPct": 50,
+            "profitProgressPct": 51.6,
+            "epsProgressPct": 51.2,
+            "netSalesProgressPct": null,
+            "operatingProfitProgressPct": null,
+            "progressBasis": 51.6,
+            "progressVsExpectedPct": 1.6
+          }
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 46,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.72,
+          "volume7d": -23.52,
+          "volume30d": -4.18
+        },
+        "chart": {
+          "score": 100,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 1.0% / RSI 56.6"
+        }
+      },
+      "changes": {
+        "7d": -1.69,
+        "30d": 6.36,
+        "90d": 9.92,
+        "volume7d": -23.52,
+        "volume30d": -4.18
+      },
+      "technical": {
+        "deviation": 0.98,
+        "rsi": 56.6,
+        "volumeRatio": 0.72,
         "trendOk": true,
         "pullbackOk": true,
         "volumeOk": false
@@ -2255,134 +2383,6 @@
         "deviation": 2.78,
         "rsi": 54.5,
         "volumeRatio": 0.63,
-        "trendOk": true,
-        "pullbackOk": true,
-        "volumeOk": false
-      }
-    },
-    {
-      "code": "8058",
-      "name": "三菱商事",
-      "score": 66,
-      "flowScore": 33,
-      "treasureScore": 78,
-      "kabuScore": 77,
-      "confirmationScore": 75,
-      "themeFlowBonus": 2,
-      "overheatPenalty": 0,
-      "signal": "監視継続",
-      "price": 5286,
-      "date": "2026-12-08",
-      "theme": "商社 / 低PBR",
-      "themeIds": [
-        "jp-trading-houses",
-        "jp-low-pbr"
-      ],
-      "type": "大型株",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": {
-        "ticker": "8058",
-        "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T16:53:03.582Z",
-        "latestStatement": {
-          "disclosedDate": "2026-11-04",
-          "disclosedTime": "14:00:00",
-          "localCode": "80580",
-          "documentType": "2QFinancialStatements_Consolidated_IFRS",
-          "period": "2Q",
-          "fiscalYearEnd": "2027-03-31",
-          "periodEnd": "2026-09-30",
-          "netSales": 10410423000000,
-          "operatingProfit": null,
-          "ordinaryProfit": null,
-          "profit": 619696000000,
-          "eps": 169.21,
-          "forecastNetSales": null,
-          "forecastOperatingProfit": null,
-          "forecastProfit": 1200000000000,
-          "forecastEps": 330.43,
-          "expectedProgressPct": 50,
-          "profitProgressPct": 51.6,
-          "epsProgressPct": 51.2,
-          "netSalesProgressPct": null,
-          "operatingProfitProgressPct": null,
-          "progressBasis": 51.6,
-          "progressVsExpectedPct": 1.6
-        }
-      },
-      "buy": 5207,
-      "tp": 5708,
-      "sl": 4921,
-      "rr": 1.75,
-      "winRate": 82,
-      "winRateCalibrated": 44,
-      "checks": {
-        "score": 75,
-        "passed": 3,
-        "earnings": {
-          "score": 82,
-          "ok": true,
-          "label": "実決算良好",
-          "reason": "決算日 2026-11-04 / EPS 169.21 / 進捗 51.6% / 期待比 1.6pt",
-          "actual": {
-            "disclosedDate": "2026-11-04",
-            "disclosedTime": "14:00:00",
-            "localCode": "80580",
-            "documentType": "2QFinancialStatements_Consolidated_IFRS",
-            "period": "2Q",
-            "fiscalYearEnd": "2027-03-31",
-            "periodEnd": "2026-09-30",
-            "netSales": 10410423000000,
-            "operatingProfit": null,
-            "ordinaryProfit": null,
-            "profit": 619696000000,
-            "eps": 169.21,
-            "forecastNetSales": null,
-            "forecastOperatingProfit": null,
-            "forecastProfit": 1200000000000,
-            "forecastEps": 330.43,
-            "expectedProgressPct": 50,
-            "profitProgressPct": 51.6,
-            "epsProgressPct": 51.2,
-            "netSalesProgressPct": null,
-            "operatingProfitProgressPct": null,
-            "progressBasis": 51.6,
-            "progressVsExpectedPct": 1.6
-          }
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 47,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.81,
-          "volume7d": -36.56,
-          "volume30d": -21.27
-        },
-        "chart": {
-          "score": 100,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 2.0% / RSI 55.5"
-        }
-      },
-      "changes": {
-        "7d": -0.11,
-        "30d": 7.66,
-        "90d": 9.06,
-        "volume7d": -36.56,
-        "volume30d": -21.27
-      },
-      "technical": {
-        "deviation": 2.04,
-        "rsi": 55.5,
-        "volumeRatio": 0.81,
         "trendOk": true,
         "pullbackOk": true,
         "volumeOk": false
@@ -3532,6 +3532,134 @@
       }
     },
     {
+      "code": "8411",
+      "name": "みずほフィナンシャルグループ",
+      "score": 73,
+      "flowScore": 54,
+      "treasureScore": 95,
+      "kabuScore": 70,
+      "confirmationScore": 73,
+      "themeFlowBonus": 2,
+      "overheatPenalty": 0,
+      "signal": "確認候補",
+      "price": 7660,
+      "date": "2026-12-09",
+      "theme": "銀行 / 低PBR",
+      "themeIds": [
+        "jp-banks",
+        "jp-low-pbr"
+      ],
+      "type": "大型株",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": {
+        "ticker": "8411",
+        "source": "jquants-fins-statements",
+        "updatedAt": "2026-12-08T16:53:04.671Z",
+        "latestStatement": {
+          "disclosedDate": "2026-11-13",
+          "disclosedTime": "15:30:00",
+          "localCode": "84110",
+          "documentType": "2QFinancialStatements_Consolidated_JP",
+          "period": "2Q",
+          "fiscalYearEnd": "2027-03-31",
+          "periodEnd": "2026-09-30",
+          "netSales": 4993079000000,
+          "operatingProfit": null,
+          "ordinaryProfit": 1252326000000,
+          "profit": 896492000000,
+          "eps": 368.81,
+          "forecastNetSales": null,
+          "forecastOperatingProfit": null,
+          "forecastProfit": 1600000000000,
+          "forecastEps": 660.42,
+          "expectedProgressPct": 50,
+          "profitProgressPct": 56,
+          "epsProgressPct": 55.8,
+          "netSalesProgressPct": null,
+          "operatingProfitProgressPct": null,
+          "progressBasis": 56,
+          "progressVsExpectedPct": 6
+        }
+      },
+      "buy": 7545,
+      "tp": 8628,
+      "sl": 6926,
+      "rr": 1.75,
+      "winRate": 73,
+      "winRateCalibrated": 39,
+      "checks": {
+        "score": 73,
+        "passed": 3,
+        "earnings": {
+          "score": 82,
+          "ok": true,
+          "label": "実決算良好",
+          "reason": "決算日 2026-11-13 / EPS 368.81 / 進捗 56.0% / 期待比 6.0pt",
+          "actual": {
+            "disclosedDate": "2026-11-13",
+            "disclosedTime": "15:30:00",
+            "localCode": "84110",
+            "documentType": "2QFinancialStatements_Consolidated_JP",
+            "period": "2Q",
+            "fiscalYearEnd": "2027-03-31",
+            "periodEnd": "2026-09-30",
+            "netSales": 4993079000000,
+            "operatingProfit": null,
+            "ordinaryProfit": 1252326000000,
+            "profit": 896492000000,
+            "eps": 368.81,
+            "forecastNetSales": null,
+            "forecastOperatingProfit": null,
+            "forecastProfit": 1600000000000,
+            "forecastEps": 660.42,
+            "expectedProgressPct": 50,
+            "profitProgressPct": 56,
+            "epsProgressPct": 55.8,
+            "netSalesProgressPct": null,
+            "operatingProfitProgressPct": null,
+            "progressBasis": 56,
+            "progressVsExpectedPct": 6
+          }
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 58,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.96,
+          "volume7d": 13.49,
+          "volume30d": 36.01
+        },
+        "chart": {
+          "score": 86,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 -1.9% / RSI 47.4"
+        }
+      },
+      "changes": {
+        "7d": -5.91,
+        "30d": 0.9,
+        "90d": -6.7,
+        "volume7d": 13.49,
+        "volume30d": 36.01
+      },
+      "technical": {
+        "deviation": -1.92,
+        "rsi": 47.4,
+        "volumeRatio": 0.96,
+        "trendOk": false,
+        "pullbackOk": true,
+        "volumeOk": true
+      }
+    },
+    {
       "code": "9506",
       "name": "東北電力",
       "score": 63,
@@ -3651,133 +3779,6 @@
         "deviation": -4.12,
         "rsi": 33.9,
         "volumeRatio": 1.14,
-        "trendOk": false,
-        "pullbackOk": true,
-        "volumeOk": true
-      }
-    },
-    {
-      "code": "8316",
-      "name": "三井住友フィナンシャルグループ",
-      "score": 64,
-      "flowScore": 41,
-      "treasureScore": 86,
-      "kabuScore": 68,
-      "confirmationScore": 70,
-      "themeFlowBonus": 0,
-      "overheatPenalty": 0,
-      "signal": "監視継続",
-      "price": 3111,
-      "date": "2026-12-08",
-      "theme": "銀行",
-      "themeIds": [
-        "jp-banks"
-      ],
-      "type": "大型株",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": {
-        "ticker": "8316",
-        "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T16:53:04.447Z",
-        "latestStatement": {
-          "disclosedDate": "2026-11-13",
-          "disclosedTime": "13:30:00",
-          "localCode": "83160",
-          "documentType": "FYFinancialStatements_Consolidated_JP",
-          "period": "FY",
-          "fiscalYearEnd": "2026-03-31",
-          "periodEnd": "2026-03-31",
-          "netSales": 10790853000000,
-          "operatingProfit": 906817000000,
-          "ordinaryProfit": 2303350000000,
-          "profit": 1582973000000,
-          "eps": 411.97,
-          "forecastNetSales": null,
-          "forecastOperatingProfit": null,
-          "forecastProfit": null,
-          "forecastEps": null,
-          "expectedProgressPct": 100,
-          "profitProgressPct": null,
-          "epsProgressPct": null,
-          "netSalesProgressPct": null,
-          "operatingProfitProgressPct": null,
-          "progressBasis": null,
-          "progressVsExpectedPct": null
-        }
-      },
-      "buy": 3064,
-      "tp": 3383,
-      "sl": 2882,
-      "rr": 1.75,
-      "winRate": 67,
-      "winRateCalibrated": 44,
-      "checks": {
-        "score": 70,
-        "passed": 3,
-        "earnings": {
-          "score": 72,
-          "ok": true,
-          "label": "実決算確認OK",
-          "reason": "決算日 2026-11-13 / EPS 411.97",
-          "actual": {
-            "disclosedDate": "2026-11-13",
-            "disclosedTime": "13:30:00",
-            "localCode": "83160",
-            "documentType": "FYFinancialStatements_Consolidated_JP",
-            "period": "FY",
-            "fiscalYearEnd": "2026-03-31",
-            "periodEnd": "2026-03-31",
-            "netSales": 10790853000000,
-            "operatingProfit": 906817000000,
-            "ordinaryProfit": 2303350000000,
-            "profit": 1582973000000,
-            "eps": 411.97,
-            "forecastNetSales": null,
-            "forecastOperatingProfit": null,
-            "forecastProfit": null,
-            "forecastEps": null,
-            "expectedProgressPct": 100,
-            "profitProgressPct": null,
-            "epsProgressPct": null,
-            "netSalesProgressPct": null,
-            "operatingProfitProgressPct": null,
-            "progressBasis": null,
-            "progressVsExpectedPct": null
-          }
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 56,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.98,
-          "volume7d": -21.26,
-          "volume30d": 32.3
-        },
-        "chart": {
-          "score": 86,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 -0.5% / RSI 48.2"
-        }
-      },
-      "changes": {
-        "7d": 0.55,
-        "30d": -0.1,
-        "90d": -13.75,
-        "volume7d": -21.26,
-        "volume30d": 32.3
-      },
-      "technical": {
-        "deviation": -0.54,
-        "rsi": 48.2,
-        "volumeRatio": 0.98,
         "trendOk": false,
         "pullbackOk": true,
         "volumeOk": true
@@ -4183,7 +4184,7 @@
       "financial": {
         "ticker": "7167",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:10.985Z",
+        "updatedAt": "2026-12-09T20:21:30.204Z",
         "latestStatement": {
           "disclosedDate": "2026-11-11",
           "disclosedTime": "12:00:00",
@@ -4308,7 +4309,7 @@
       "financial": {
         "ticker": "7182",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:11.179Z",
+        "updatedAt": "2026-12-09T20:21:30.384Z",
         "latestStatement": {
           "disclosedDate": "2026-11-13",
           "disclosedTime": "15:30:00",
@@ -4540,6 +4541,133 @@
       }
     },
     {
+      "code": "8316",
+      "name": "三井住友フィナンシャルグループ",
+      "score": 60,
+      "flowScore": 35,
+      "treasureScore": 86,
+      "kabuScore": 61,
+      "confirmationScore": 68,
+      "themeFlowBonus": 0,
+      "overheatPenalty": 0,
+      "signal": "監視継続",
+      "price": 3041,
+      "date": "2026-12-09",
+      "theme": "銀行",
+      "themeIds": [
+        "jp-banks"
+      ],
+      "type": "大型株",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": {
+        "ticker": "8316",
+        "source": "jquants-fins-statements",
+        "updatedAt": "2026-12-08T16:53:04.447Z",
+        "latestStatement": {
+          "disclosedDate": "2026-11-13",
+          "disclosedTime": "13:30:00",
+          "localCode": "83160",
+          "documentType": "FYFinancialStatements_Consolidated_JP",
+          "period": "FY",
+          "fiscalYearEnd": "2026-03-31",
+          "periodEnd": "2026-03-31",
+          "netSales": 10790853000000,
+          "operatingProfit": 906817000000,
+          "ordinaryProfit": 2303350000000,
+          "profit": 1582973000000,
+          "eps": 411.97,
+          "forecastNetSales": null,
+          "forecastOperatingProfit": null,
+          "forecastProfit": null,
+          "forecastEps": null,
+          "expectedProgressPct": 100,
+          "profitProgressPct": null,
+          "epsProgressPct": null,
+          "netSalesProgressPct": null,
+          "operatingProfitProgressPct": null,
+          "progressBasis": null,
+          "progressVsExpectedPct": null
+        }
+      },
+      "buy": 2995,
+      "tp": 3311,
+      "sl": 2815,
+      "rr": 1.76,
+      "winRate": 60,
+      "winRateCalibrated": 45,
+      "checks": {
+        "score": 68,
+        "passed": 3,
+        "earnings": {
+          "score": 72,
+          "ok": true,
+          "label": "実決算確認OK",
+          "reason": "決算日 2026-11-13 / EPS 411.97",
+          "actual": {
+            "disclosedDate": "2026-11-13",
+            "disclosedTime": "13:30:00",
+            "localCode": "83160",
+            "documentType": "FYFinancialStatements_Consolidated_JP",
+            "period": "FY",
+            "fiscalYearEnd": "2026-03-31",
+            "periodEnd": "2026-03-31",
+            "netSales": 10790853000000,
+            "operatingProfit": 906817000000,
+            "ordinaryProfit": 2303350000000,
+            "profit": 1582973000000,
+            "eps": 411.97,
+            "forecastNetSales": null,
+            "forecastOperatingProfit": null,
+            "forecastProfit": null,
+            "forecastEps": null,
+            "expectedProgressPct": 100,
+            "profitProgressPct": null,
+            "epsProgressPct": null,
+            "netSalesProgressPct": null,
+            "operatingProfitProgressPct": null,
+            "progressBasis": null,
+            "progressVsExpectedPct": null
+          }
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 47,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.74,
+          "volume7d": -10.07,
+          "volume30d": 4.22
+        },
+        "chart": {
+          "score": 86,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 -2.6% / RSI 46.2"
+        }
+      },
+      "changes": {
+        "7d": -3.61,
+        "30d": -4.58,
+        "90d": -12.29,
+        "volume7d": -10.07,
+        "volume30d": 4.22
+      },
+      "technical": {
+        "deviation": -2.64,
+        "rsi": 46.2,
+        "volumeRatio": 0.74,
+        "trendOk": false,
+        "pullbackOk": true,
+        "volumeOk": false
+      }
+    },
+    {
       "code": "5713",
       "name": "住友金属鉱山",
       "score": 59,
@@ -4689,7 +4817,7 @@
       "financial": {
         "ticker": "6857",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:01.018Z",
+        "updatedAt": "2026-12-09T20:21:28.713Z",
         "latestStatement": {
           "disclosedDate": "2026-10-28",
           "disclosedTime": "15:30:00",
@@ -5173,134 +5301,6 @@
       }
     },
     {
-      "code": "8411",
-      "name": "みずほフィナンシャルグループ",
-      "score": 62,
-      "flowScore": 30,
-      "treasureScore": 95,
-      "kabuScore": 59,
-      "confirmationScore": 72,
-      "themeFlowBonus": 2,
-      "overheatPenalty": 0,
-      "signal": "監視継続",
-      "price": 7951,
-      "date": "2026-12-08",
-      "theme": "銀行 / 低PBR",
-      "themeIds": [
-        "jp-banks",
-        "jp-low-pbr"
-      ],
-      "type": "大型株",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": {
-        "ticker": "8411",
-        "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T16:53:04.671Z",
-        "latestStatement": {
-          "disclosedDate": "2026-11-13",
-          "disclosedTime": "15:30:00",
-          "localCode": "84110",
-          "documentType": "2QFinancialStatements_Consolidated_JP",
-          "period": "2Q",
-          "fiscalYearEnd": "2027-03-31",
-          "periodEnd": "2026-09-30",
-          "netSales": 4993079000000,
-          "operatingProfit": null,
-          "ordinaryProfit": 1252326000000,
-          "profit": 896492000000,
-          "eps": 368.81,
-          "forecastNetSales": null,
-          "forecastOperatingProfit": null,
-          "forecastProfit": 1600000000000,
-          "forecastEps": 660.42,
-          "expectedProgressPct": 50,
-          "profitProgressPct": 56,
-          "epsProgressPct": 55.8,
-          "netSalesProgressPct": null,
-          "operatingProfitProgressPct": null,
-          "progressBasis": 56,
-          "progressVsExpectedPct": 6
-        }
-      },
-      "buy": 7832,
-      "tp": 8903,
-      "sl": 7220,
-      "rr": 1.75,
-      "winRate": 66,
-      "winRateCalibrated": 44,
-      "checks": {
-        "score": 72,
-        "passed": 3,
-        "earnings": {
-          "score": 82,
-          "ok": true,
-          "label": "実決算良好",
-          "reason": "決算日 2026-11-13 / EPS 368.81 / 進捗 56.0% / 期待比 6.0pt",
-          "actual": {
-            "disclosedDate": "2026-11-13",
-            "disclosedTime": "15:30:00",
-            "localCode": "84110",
-            "documentType": "2QFinancialStatements_Consolidated_JP",
-            "period": "2Q",
-            "fiscalYearEnd": "2027-03-31",
-            "periodEnd": "2026-09-30",
-            "netSales": 4993079000000,
-            "operatingProfit": null,
-            "ordinaryProfit": 1252326000000,
-            "profit": 896492000000,
-            "eps": 368.81,
-            "forecastNetSales": null,
-            "forecastOperatingProfit": null,
-            "forecastProfit": 1600000000000,
-            "forecastEps": 660.42,
-            "expectedProgressPct": 50,
-            "profitProgressPct": 56,
-            "epsProgressPct": 55.8,
-            "netSalesProgressPct": null,
-            "operatingProfitProgressPct": null,
-            "progressBasis": 56,
-            "progressVsExpectedPct": 6
-          }
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 51,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.91,
-          "volume7d": -32.23,
-          "volume30d": -17.82
-        },
-        "chart": {
-          "score": 86,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 1.8% / RSI 51.4"
-        }
-      },
-      "changes": {
-        "7d": 0.37,
-        "30d": 7.03,
-        "90d": -7.88,
-        "volume7d": -32.23,
-        "volume30d": -17.82
-      },
-      "technical": {
-        "deviation": 1.85,
-        "rsi": 51.4,
-        "volumeRatio": 0.91,
-        "trendOk": false,
-        "pullbackOk": true,
-        "volumeOk": false
-      }
-    },
-    {
       "code": "8308",
       "name": "りそなホールディングス",
       "score": 69,
@@ -5553,6 +5553,260 @@
       }
     },
     {
+      "code": "9502",
+      "name": "中部電力",
+      "score": 61,
+      "flowScore": 50,
+      "treasureScore": 75,
+      "kabuScore": 56,
+      "confirmationScore": 73,
+      "themeFlowBonus": 0,
+      "overheatPenalty": 0,
+      "signal": "監視継続",
+      "price": 2512.5,
+      "date": "2026-12-09",
+      "theme": "電力",
+      "themeIds": [
+        "jp-electric-power"
+      ],
+      "type": "大型株",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": {
+        "ticker": "9502",
+        "source": "jquants-fins-statements",
+        "updatedAt": "2026-12-08T17:57:49.895Z",
+        "latestStatement": {
+          "disclosedDate": "2026-10-29",
+          "disclosedTime": "16:00:00",
+          "localCode": "95020",
+          "documentType": "2QFinancialStatements_Consolidated_JP",
+          "period": "2Q",
+          "fiscalYearEnd": "2027-03-31",
+          "periodEnd": "2026-09-30",
+          "netSales": 1945206000000,
+          "operatingProfit": -78054000000,
+          "ordinaryProfit": 41047000000,
+          "profit": -280459000000,
+          "eps": -371.25,
+          "forecastNetSales": 4200000000000,
+          "forecastOperatingProfit": null,
+          "forecastProfit": -215000000000,
+          "forecastEps": -284.51,
+          "expectedProgressPct": 50,
+          "profitProgressPct": 130.4,
+          "epsProgressPct": 130.5,
+          "netSalesProgressPct": 46.3,
+          "operatingProfitProgressPct": null,
+          "progressBasis": 130.4,
+          "progressVsExpectedPct": 80.4
+        }
+      },
+      "buy": 2475,
+      "tp": 2676,
+      "sl": 2360,
+      "rr": 1.75,
+      "winRate": 60,
+      "winRateCalibrated": 45,
+      "checks": {
+        "score": 73,
+        "passed": 3,
+        "earnings": {
+          "score": 84,
+          "ok": true,
+          "label": "実決算良好",
+          "reason": "決算日 2026-10-29 / EPS -371.25 / 進捗 130.4% / 期待比 80.4pt",
+          "actual": {
+            "disclosedDate": "2026-10-29",
+            "disclosedTime": "16:00:00",
+            "localCode": "95020",
+            "documentType": "2QFinancialStatements_Consolidated_JP",
+            "period": "2Q",
+            "fiscalYearEnd": "2027-03-31",
+            "periodEnd": "2026-09-30",
+            "netSales": 1945206000000,
+            "operatingProfit": -78054000000,
+            "ordinaryProfit": 41047000000,
+            "profit": -280459000000,
+            "eps": -371.25,
+            "forecastNetSales": 4200000000000,
+            "forecastOperatingProfit": null,
+            "forecastProfit": -215000000000,
+            "forecastEps": -284.51,
+            "expectedProgressPct": 50,
+            "profitProgressPct": 130.4,
+            "epsProgressPct": 130.5,
+            "netSalesProgressPct": 46.3,
+            "operatingProfitProgressPct": null,
+            "progressBasis": 130.4,
+            "progressVsExpectedPct": 80.4
+          }
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 56,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.92,
+          "volume7d": -8.57,
+          "volume30d": 61.93
+        },
+        "chart": {
+          "score": 86,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 1.3% / RSI 52.6"
+        }
+      },
+      "changes": {
+        "7d": -0.81,
+        "30d": -6.6,
+        "90d": -12.33,
+        "volume7d": -8.57,
+        "volume30d": 61.93
+      },
+      "technical": {
+        "deviation": 1.31,
+        "rsi": 52.6,
+        "volumeRatio": 0.92,
+        "trendOk": false,
+        "pullbackOk": true,
+        "volumeOk": false
+      }
+    },
+    {
+      "code": "9513",
+      "name": "電源開発",
+      "score": 60,
+      "flowScore": 46,
+      "treasureScore": 74,
+      "kabuScore": 56,
+      "confirmationScore": 75,
+      "themeFlowBonus": 0,
+      "overheatPenalty": 0,
+      "signal": "監視継続",
+      "price": 4019,
+      "date": "2026-12-09",
+      "theme": "電力",
+      "themeIds": [
+        "jp-electric-power"
+      ],
+      "type": "大型株",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": {
+        "ticker": "9513",
+        "source": "jquants-fins-statements",
+        "updatedAt": "2026-12-09T02:17:33.904Z",
+        "latestStatement": {
+          "disclosedDate": "2026-10-30",
+          "disclosedTime": "17:00:00",
+          "localCode": "95130",
+          "documentType": "2QFinancialStatements_Consolidated_JP",
+          "period": "2Q",
+          "fiscalYearEnd": "2027-03-31",
+          "periodEnd": "2026-09-30",
+          "netSales": 691454000000,
+          "operatingProfit": 81697000000,
+          "ordinaryProfit": 82071000000,
+          "profit": 55175000000,
+          "eps": 313.45,
+          "forecastNetSales": 1380000000000,
+          "forecastOperatingProfit": 125000000000,
+          "forecastProfit": 81000000000,
+          "forecastEps": 460.21,
+          "expectedProgressPct": 50,
+          "profitProgressPct": 68.1,
+          "epsProgressPct": 68.1,
+          "netSalesProgressPct": 50.1,
+          "operatingProfitProgressPct": 65.4,
+          "progressBasis": 68.1,
+          "progressVsExpectedPct": 18.1
+        }
+      },
+      "buy": 3959,
+      "tp": 4288,
+      "sl": 3771,
+      "rr": 1.75,
+      "winRate": 60,
+      "winRateCalibrated": 45,
+      "checks": {
+        "score": 75,
+        "passed": 3,
+        "earnings": {
+          "score": 92,
+          "ok": true,
+          "label": "実決算良好",
+          "reason": "決算日 2026-10-30 / EPS 313.45 / 進捗 68.1% / 期待比 18.1pt",
+          "actual": {
+            "disclosedDate": "2026-10-30",
+            "disclosedTime": "17:00:00",
+            "localCode": "95130",
+            "documentType": "2QFinancialStatements_Consolidated_JP",
+            "period": "2Q",
+            "fiscalYearEnd": "2027-03-31",
+            "periodEnd": "2026-09-30",
+            "netSales": 691454000000,
+            "operatingProfit": 81697000000,
+            "ordinaryProfit": 82071000000,
+            "profit": 55175000000,
+            "eps": 313.45,
+            "forecastNetSales": 1380000000000,
+            "forecastOperatingProfit": 125000000000,
+            "forecastProfit": 81000000000,
+            "forecastEps": 460.21,
+            "expectedProgressPct": 50,
+            "profitProgressPct": 68.1,
+            "epsProgressPct": 68.1,
+            "netSalesProgressPct": 50.1,
+            "operatingProfitProgressPct": 65.4,
+            "progressBasis": 68.1,
+            "progressVsExpectedPct": 18.1
+          }
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 55,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.95,
+          "volume7d": -9.03,
+          "volume30d": 16.27
+        },
+        "chart": {
+          "score": 86,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 -0.1% / RSI 48.2"
+        }
+      },
+      "changes": {
+        "7d": -2.1,
+        "30d": -1.2,
+        "90d": 5.21,
+        "volume7d": -9.03,
+        "volume30d": 16.27
+      },
+      "technical": {
+        "deviation": -0.09,
+        "rsi": 48.2,
+        "volumeRatio": 0.95,
+        "trendOk": false,
+        "pullbackOk": true,
+        "volumeOk": false
+      }
+    },
+    {
       "code": "7012",
       "name": "川崎重工業",
       "score": 60,
@@ -5575,7 +5829,7 @@
       "financial": {
         "ticker": "7012",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:10.579Z",
+        "updatedAt": "2026-12-09T20:21:29.831Z",
         "latestStatement": {
           "disclosedDate": "2026-11-10",
           "disclosedTime": "11:30:00",
@@ -5801,133 +6055,6 @@
         "deviation": -1.61,
         "rsi": 45.5,
         "volumeRatio": 0.74,
-        "trendOk": false,
-        "pullbackOk": true,
-        "volumeOk": false
-      }
-    },
-    {
-      "code": "9513",
-      "name": "電源開発",
-      "score": 57,
-      "flowScore": 35,
-      "treasureScore": 74,
-      "kabuScore": 56,
-      "confirmationScore": 75,
-      "themeFlowBonus": 0,
-      "overheatPenalty": 0,
-      "signal": "監視継続",
-      "price": 4021,
-      "date": "2026-12-08",
-      "theme": "電力",
-      "themeIds": [
-        "jp-electric-power"
-      ],
-      "type": "大型株",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": {
-        "ticker": "9513",
-        "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-09T02:17:33.904Z",
-        "latestStatement": {
-          "disclosedDate": "2026-10-30",
-          "disclosedTime": "17:00:00",
-          "localCode": "95130",
-          "documentType": "2QFinancialStatements_Consolidated_JP",
-          "period": "2Q",
-          "fiscalYearEnd": "2027-03-31",
-          "periodEnd": "2026-09-30",
-          "netSales": 691454000000,
-          "operatingProfit": 81697000000,
-          "ordinaryProfit": 82071000000,
-          "profit": 55175000000,
-          "eps": 313.45,
-          "forecastNetSales": 1380000000000,
-          "forecastOperatingProfit": 125000000000,
-          "forecastProfit": 81000000000,
-          "forecastEps": 460.21,
-          "expectedProgressPct": 50,
-          "profitProgressPct": 68.1,
-          "epsProgressPct": 68.1,
-          "netSalesProgressPct": 50.1,
-          "operatingProfitProgressPct": 65.4,
-          "progressBasis": 68.1,
-          "progressVsExpectedPct": 18.1
-        }
-      },
-      "buy": 3961,
-      "tp": 4283,
-      "sl": 3777,
-      "rr": 1.75,
-      "winRate": 60,
-      "winRateCalibrated": 45,
-      "checks": {
-        "score": 75,
-        "passed": 3,
-        "earnings": {
-          "score": 92,
-          "ok": true,
-          "label": "実決算良好",
-          "reason": "決算日 2026-10-30 / EPS 313.45 / 進捗 68.1% / 期待比 18.1pt",
-          "actual": {
-            "disclosedDate": "2026-10-30",
-            "disclosedTime": "17:00:00",
-            "localCode": "95130",
-            "documentType": "2QFinancialStatements_Consolidated_JP",
-            "period": "2Q",
-            "fiscalYearEnd": "2027-03-31",
-            "periodEnd": "2026-09-30",
-            "netSales": 691454000000,
-            "operatingProfit": 81697000000,
-            "ordinaryProfit": 82071000000,
-            "profit": 55175000000,
-            "eps": 313.45,
-            "forecastNetSales": 1380000000000,
-            "forecastOperatingProfit": 125000000000,
-            "forecastProfit": 81000000000,
-            "forecastEps": 460.21,
-            "expectedProgressPct": 50,
-            "profitProgressPct": 68.1,
-            "epsProgressPct": 68.1,
-            "netSalesProgressPct": 50.1,
-            "operatingProfitProgressPct": 65.4,
-            "progressBasis": 68.1,
-            "progressVsExpectedPct": 18.1
-          }
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 53,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.95,
-          "volume7d": -28.19,
-          "volume30d": -3.43
-        },
-        "chart": {
-          "score": 86,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 -0.1% / RSI 48.4"
-        }
-      },
-      "changes": {
-        "7d": 0.3,
-        "30d": -1.3,
-        "90d": 4.47,
-        "volume7d": -28.19,
-        "volume30d": -3.43
-      },
-      "technical": {
-        "deviation": -0.09,
-        "rsi": 48.4,
-        "volumeRatio": 0.95,
         "trendOk": false,
         "pullbackOk": true,
         "volumeOk": false
@@ -6191,15 +6318,15 @@
       "code": "9503",
       "name": "関西電力",
       "score": 56,
-      "flowScore": 30,
+      "flowScore": 28,
       "treasureScore": 81,
       "kabuScore": 56,
       "confirmationScore": 70,
       "themeFlowBonus": 0,
       "overheatPenalty": 0,
       "signal": "監視継続",
-      "price": 2681,
-      "date": "2026-12-08",
+      "price": 2664.5,
+      "date": "2026-12-09",
       "theme": "電力",
       "themeIds": [
         "jp-electric-power"
@@ -6237,10 +6364,10 @@
           "progressVsExpectedPct": 9
         }
       },
-      "buy": 2641,
-      "tp": 2885,
-      "sl": 2502,
-      "rr": 1.76,
+      "buy": 2625,
+      "tp": 2868,
+      "sl": 2486,
+      "rr": 1.75,
       "winRate": 60,
       "winRateCalibrated": 45,
       "checks": {
@@ -6284,31 +6411,31 @@
           "reason": "悪材料未検出"
         },
         "volume": {
-          "score": 46,
+          "score": 43,
           "ok": false,
           "label": "出来高不足",
-          "ratio": 0.76,
-          "volume7d": -42.67,
-          "volume30d": -9.59
+          "ratio": 0.68,
+          "volume7d": -40.27,
+          "volume30d": -14.86
         },
         "chart": {
           "score": 86,
           "ok": true,
           "label": "好位置",
-          "reason": "25日乖離 0.9% / RSI 49.0"
+          "reason": "25日乖離 0.2% / RSI 46.8"
         }
       },
       "changes": {
-        "7d": 1.21,
-        "30d": -3.4,
-        "90d": 10.35,
-        "volume7d": -42.67,
-        "volume30d": -9.59
+        "7d": -2.27,
+        "30d": -2.93,
+        "90d": 10.1,
+        "volume7d": -40.27,
+        "volume30d": -14.86
       },
       "technical": {
-        "deviation": 0.88,
-        "rsi": 49,
-        "volumeRatio": 0.76,
+        "deviation": 0.24,
+        "rsi": 46.8,
+        "volumeRatio": 0.68,
         "trendOk": false,
         "pullbackOk": true,
         "volumeOk": false
@@ -6841,7 +6968,7 @@
       "financial": {
         "ticker": "7011",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:02.140Z",
+        "updatedAt": "2026-12-09T20:21:29.631Z",
         "latestStatement": {
           "disclosedDate": "2026-11-06",
           "disclosedTime": "13:30:00",
@@ -7196,133 +7323,6 @@
       }
     },
     {
-      "code": "9502",
-      "name": "中部電力",
-      "score": 52,
-      "flowScore": 18,
-      "treasureScore": 75,
-      "kabuScore": 56,
-      "confirmationScore": 70,
-      "themeFlowBonus": 0,
-      "overheatPenalty": 0,
-      "signal": "見送り",
-      "price": 2528.5,
-      "date": "2026-12-08",
-      "theme": "電力",
-      "themeIds": [
-        "jp-electric-power"
-      ],
-      "type": "大型株",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": {
-        "ticker": "9502",
-        "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T17:57:49.895Z",
-        "latestStatement": {
-          "disclosedDate": "2026-10-29",
-          "disclosedTime": "16:00:00",
-          "localCode": "95020",
-          "documentType": "2QFinancialStatements_Consolidated_JP",
-          "period": "2Q",
-          "fiscalYearEnd": "2027-03-31",
-          "periodEnd": "2026-09-30",
-          "netSales": 1945206000000,
-          "operatingProfit": -78054000000,
-          "ordinaryProfit": 41047000000,
-          "profit": -280459000000,
-          "eps": -371.25,
-          "forecastNetSales": 4200000000000,
-          "forecastOperatingProfit": null,
-          "forecastProfit": -215000000000,
-          "forecastEps": -284.51,
-          "expectedProgressPct": 50,
-          "profitProgressPct": 130.4,
-          "epsProgressPct": 130.5,
-          "netSalesProgressPct": 46.3,
-          "operatingProfitProgressPct": null,
-          "progressBasis": 130.4,
-          "progressVsExpectedPct": 80.4
-        }
-      },
-      "buy": 2491,
-      "tp": 2686,
-      "sl": 2380,
-      "rr": 1.76,
-      "winRate": 60,
-      "winRateCalibrated": 45,
-      "checks": {
-        "score": 70,
-        "passed": 3,
-        "earnings": {
-          "score": 84,
-          "ok": true,
-          "label": "実決算良好",
-          "reason": "決算日 2026-10-29 / EPS -371.25 / 進捗 130.4% / 期待比 80.4pt",
-          "actual": {
-            "disclosedDate": "2026-10-29",
-            "disclosedTime": "16:00:00",
-            "localCode": "95020",
-            "documentType": "2QFinancialStatements_Consolidated_JP",
-            "period": "2Q",
-            "fiscalYearEnd": "2027-03-31",
-            "periodEnd": "2026-09-30",
-            "netSales": 1945206000000,
-            "operatingProfit": -78054000000,
-            "ordinaryProfit": 41047000000,
-            "profit": -280459000000,
-            "eps": -371.25,
-            "forecastNetSales": 4200000000000,
-            "forecastOperatingProfit": null,
-            "forecastProfit": -215000000000,
-            "forecastEps": -284.51,
-            "expectedProgressPct": 50,
-            "profitProgressPct": 130.4,
-            "epsProgressPct": 130.5,
-            "netSalesProgressPct": 46.3,
-            "operatingProfitProgressPct": null,
-            "progressBasis": 130.4,
-            "progressVsExpectedPct": 80.4
-          }
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 44,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.75,
-          "volume7d": -59.14,
-          "volume30d": -15.48
-        },
-        "chart": {
-          "score": 86,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 2.0% / RSI 52.7"
-        }
-      },
-      "changes": {
-        "7d": 1.79,
-        "30d": -6.46,
-        "90d": -15.86,
-        "volume7d": -59.14,
-        "volume30d": -15.48
-      },
-      "technical": {
-        "deviation": 2.01,
-        "rsi": 52.7,
-        "volumeRatio": 0.75,
-        "trendOk": false,
-        "pullbackOk": true,
-        "volumeOk": false
-      }
-    },
-    {
       "code": "6981",
       "name": "村田製作所",
       "score": 51,
@@ -7343,7 +7343,7 @@
       "financial": {
         "ticker": "6981",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:01.908Z",
+        "updatedAt": "2026-12-09T20:21:29.436Z",
         "latestStatement": {
           "disclosedDate": "2026-10-30",
           "disclosedTime": "14:00:00",
@@ -7847,7 +7847,7 @@
       "financial": {
         "ticker": "6954",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:01.688Z",
+        "updatedAt": "2026-12-09T20:21:29.259Z",
         "latestStatement": {
           "disclosedDate": "2026-10-23",
           "disclosedTime": "15:30:00",
@@ -7974,7 +7974,7 @@
       "financial": {
         "ticker": "7013",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:10.787Z",
+        "updatedAt": "2026-12-09T20:21:30.024Z",
         "latestStatement": {
           "disclosedDate": "2026-11-04",
           "disclosedTime": "13:00:00",
@@ -8099,7 +8099,7 @@
       "financial": {
         "ticker": "7201",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T13:37:11.387Z",
+        "updatedAt": "2026-12-09T20:21:30.579Z",
         "latestStatement": {
           "disclosedDate": "2026-11-11",
           "disclosedTime": "15:30:00",
@@ -8603,7 +8603,7 @@
       "financial": {
         "ticker": "6920",
         "source": "jquants-fins-statements",
-        "updatedAt": "2026-12-08T05:10:01.455Z",
+        "updatedAt": "2026-12-09T20:21:29.076Z",
         "latestStatement": {
           "disclosedDate": "2026-10-30",
           "disclosedTime": "15:45:00",
@@ -9082,6 +9082,79 @@
         "trendOk": false,
         "pullbackOk": true,
         "volumeOk": true
+      }
+    },
+    {
+      "code": "1615",
+      "name": "東証銀行業株価指数連動型ETF",
+      "score": 50,
+      "flowScore": 18,
+      "treasureScore": 83,
+      "kabuScore": 61,
+      "confirmationScore": 67,
+      "themeFlowBonus": 0,
+      "overheatPenalty": 0,
+      "signal": "見送り",
+      "price": 670,
+      "date": "2026-12-09",
+      "theme": "銀行",
+      "themeIds": [
+        "jp-banks"
+      ],
+      "type": "東証ETF",
+      "quality": "業績良好候補",
+      "newsRisk": "悪材料未検出",
+      "financial": null,
+      "buy": 660,
+      "tp": 736,
+      "sl": 616,
+      "rr": 1.73,
+      "winRate": 60,
+      "winRateCalibrated": 45,
+      "checks": {
+        "score": 67,
+        "passed": 3,
+        "earnings": {
+          "score": 80,
+          "ok": true,
+          "label": "業績良好",
+          "reason": "業績良好候補"
+        },
+        "material": {
+          "score": 64,
+          "ok": true,
+          "label": "材料確認OK",
+          "reason": "悪材料未検出"
+        },
+        "volume": {
+          "score": 34,
+          "ok": false,
+          "label": "出来高不足",
+          "ratio": 0.47,
+          "volume7d": -28.21,
+          "volume30d": -66.73
+        },
+        "chart": {
+          "score": 86,
+          "ok": true,
+          "label": "好位置",
+          "reason": "25日乖離 -3.4% / RSI 44.3"
+        }
+      },
+      "changes": {
+        "7d": -2.91,
+        "30d": -5.03,
+        "90d": -10.77,
+        "volume7d": -28.21,
+        "volume30d": -66.73
+      },
+      "technical": {
+        "deviation": -3.39,
+        "rsi": 44.3,
+        "volumeRatio": 0.47,
+        "trendOk": false,
+        "pullbackOk": true,
+        "volumeOk": false
       }
     },
     {
@@ -9645,79 +9718,6 @@
         "deviation": -0.44,
         "rsi": 50.9,
         "volumeRatio": 0.56,
-        "trendOk": false,
-        "pullbackOk": true,
-        "volumeOk": false
-      }
-    },
-    {
-      "code": "1615",
-      "name": "東証銀行業株価指数連動型ETF",
-      "score": 49,
-      "flowScore": 21,
-      "treasureScore": 83,
-      "kabuScore": 56,
-      "confirmationScore": 66,
-      "themeFlowBonus": 0,
-      "overheatPenalty": 0,
-      "signal": "見送り",
-      "price": 685.2,
-      "date": "2026-12-08",
-      "theme": "銀行",
-      "themeIds": [
-        "jp-banks"
-      ],
-      "type": "東証ETF",
-      "quality": "業績良好候補",
-      "newsRisk": "悪材料未検出",
-      "financial": null,
-      "buy": 675,
-      "tp": 753,
-      "sl": 631,
-      "rr": 1.77,
-      "winRate": 60,
-      "winRateCalibrated": 45,
-      "checks": {
-        "score": 66,
-        "passed": 3,
-        "earnings": {
-          "score": 80,
-          "ok": true,
-          "label": "業績良好",
-          "reason": "業績良好候補"
-        },
-        "material": {
-          "score": 64,
-          "ok": true,
-          "label": "材料確認OK",
-          "reason": "悪材料未検出"
-        },
-        "volume": {
-          "score": 29,
-          "ok": false,
-          "label": "出来高不足",
-          "ratio": 0.3,
-          "volume7d": -30.09,
-          "volume30d": -53.64
-        },
-        "chart": {
-          "score": 86,
-          "ok": true,
-          "label": "好位置",
-          "reason": "25日乖離 -1.4% / RSI 45.3"
-        }
-      },
-      "changes": {
-        "7d": 1.62,
-        "30d": -0.45,
-        "90d": -12.38,
-        "volume7d": -30.09,
-        "volume30d": -53.64
-      },
-      "technical": {
-        "deviation": -1.41,
-        "rsi": 45.3,
-        "volumeRatio": 0.3,
         "trendOk": false,
         "pullbackOk": true,
         "volumeOk": false
