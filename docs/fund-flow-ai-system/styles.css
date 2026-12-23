@@ -2825,7 +2825,18 @@ footer p {
   --program-border: #8f78ea;
 }
 
-/* Grok推奨 と Claude Code推奨 の成績比較 */
+.program-codex {
+  --program: #04796f;
+  --program-strong: #065f58;
+  --program-ink: #ffffff;
+  --program-text: #115e59;
+  --program-soft: #effcf8;
+  --program-wash: rgba(4, 121, 111, 0.08);
+  --program-line: #b2e2da;
+  --program-border: #43ae9e;
+}
+
+/* 実践3口座の成績比較 */
 .program-duel {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -2839,6 +2850,7 @@ footer p {
 }
 
 .duel-mode {
+  container-type: inline-size;
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid #cbd5e1;
@@ -2886,6 +2898,36 @@ footer p {
   text-align: left;
   font-weight: 500;
   color: #475569;
+}
+
+.duel-metrics {
+  overflow-x: auto;
+}
+
+.duel-table .duel-best {
+  background: #edf6ff;
+  font-weight: 700;
+}
+
+@container (max-width: 435px) {
+  .duel-table th,
+  .duel-table td {
+    padding: 4px 2px;
+    font-size: 11px;
+  }
+
+  .duel-table .duel-num {
+    font-size: 12px;
+  }
+
+  .duel-table .duel-key {
+    display: none;
+  }
+
+  .duel-table th[scope="row"] {
+    white-space: normal;
+    min-width: 4em;
+  }
 }
 
 .duel-num {
@@ -3018,7 +3060,7 @@ footer p {
   font-weight: 700;
 }
 
-/* ★実践(Grok推奨 / Claude Code推奨) 現在保有中パネル */
+/* ★実践(Grok推奨 / Claude Code推奨 / Codex推奨) 現在保有中パネル */
 .grok-holdings-panel {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -3041,13 +3083,13 @@ footer p {
 
 .grok-holdings-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 @media (max-width: 860px) {
   .grok-holdings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -9079,6 +9079,24 @@
         "equity": 1000000,
         "variant": "claude",
         "updatedAt": "2026-12-23T04:59:29.526Z"
+      },
+      "codex": {
+        "initialCapital": 1000000,
+        "cash": 1000000,
+        "positions": {},
+        "history": [],
+        "skipped": [],
+        "realizedPnl": 0,
+        "startedAt": "2026-12-23T08:41:12.451Z",
+        "tpCount": 0,
+        "slCount": 0,
+        "breakevenCount": 0,
+        "timeoutCount": 0,
+        "positionValue": 0,
+        "unrealizedPnl": 0,
+        "equity": 1000000,
+        "variant": "codex",
+        "updatedAt": "2026-12-23T08:41:12.451Z"
       }
     },
     "relax": {
@@ -15641,6 +15659,24 @@
         "equity": 1000000,
         "variant": "claude",
         "updatedAt": "2026-12-23T04:59:29.526Z"
+      },
+      "codex": {
+        "initialCapital": 1000000,
+        "cash": 1000000,
+        "positions": {},
+        "history": [],
+        "skipped": [],
+        "realizedPnl": 0,
+        "startedAt": "2026-12-23T08:41:12.451Z",
+        "tpCount": 0,
+        "slCount": 0,
+        "breakevenCount": 0,
+        "timeoutCount": 0,
+        "positionValue": 0,
+        "unrealizedPnl": 0,
+        "equity": 1000000,
+        "variant": "codex",
+        "updatedAt": "2026-12-23T08:41:12.451Z"
       }
     }
   },
@@ -15807,45 +15843,111 @@
     "slCooldownDays": 14,
     "maxSlPct": 0.1,
     "fillPolicy": "fresh-hit-only",
-    "note": "仮想購入は統合買い候補のみ。確認候補・監視継続・見送りは対照群。4方式とも空き枠は新規到達だけ埋める（古い観測の先着補完なし）。損切後14日は同銘柄再エントリーしない。損切幅>10%は見送り。実践は資金100万・評価額15%・同時6本。利確までの7割まで進んだ実践の建玉は、損切を取得値に引き上げる。",
-    "since": "2026-08-12"
+    "note": "Grokと検証3方式は統合買い候補の新規到達だけを購入し、損切後14日間と損切幅10%超は見送る。Claude Codeは統合買い候補と確認候補、Codexは統合買い候補を毎回見直す。実践3方式は独立した仮想口座で運用する。",
+    "since": "2026-08-12",
+    "codex": {
+      "label": "実践(Codex推奨)",
+      "categories": [
+        "統合買い候補"
+      ],
+      "positionPct": 0.15,
+      "maxPositions": 6,
+      "minBudget": 10000,
+      "riskPct": 0.0075,
+      "tpAtr": 4,
+      "slAtr": 2,
+      "trailAtr": 2,
+      "lossCooldownDays": 14,
+      "holdLimitDays": 126,
+      "initialCapital": 1000000
+    }
   },
   "duel": {
     "standard": {
-      "startedAt": "2026-12-23T04:59:29.526Z",
+      "startedAt": "2026-12-23T08:41:12.451Z",
       "capital": 1000000,
       "start": {
         "grok": 1051924,
         "claude": 1000000,
+        "codex": 1000000,
         "index": 410
       },
-      "grokHeldAtStart": 1,
+      "heldAtStart": {
+        "grok": 1,
+        "claude": 0,
+        "codex": 0
+      },
+      "previousPair": {
+        "startedAt": "2026-12-23T04:59:29.526Z",
+        "capital": 1000000,
+        "start": {
+          "grok": 1051924,
+          "claude": 1000000,
+          "index": 410
+        },
+        "grokHeldAtStart": 1,
+        "daily": [
+          {
+            "d": "2026-12-23",
+            "grok": 1051924,
+            "claude": 1000000,
+            "index": 410
+          }
+        ]
+      },
       "daily": [
         {
           "d": "2026-12-23",
           "grok": 1051924,
           "claude": 1000000,
+          "codex": 1000000,
           "index": 410
         }
-      ]
+      ],
+      "valuationAt": "2026-12-23T04:59:29.526Z"
     },
     "relax": {
-      "startedAt": "2026-12-23T04:59:29.526Z",
+      "startedAt": "2026-12-23T08:41:12.451Z",
       "capital": 1000000,
       "start": {
         "grok": 1011263,
         "claude": 1000000,
+        "codex": 1000000,
         "index": 410
       },
-      "grokHeldAtStart": 2,
+      "heldAtStart": {
+        "grok": 2,
+        "claude": 2,
+        "codex": 0
+      },
+      "previousPair": {
+        "startedAt": "2026-12-23T04:59:29.526Z",
+        "capital": 1000000,
+        "start": {
+          "grok": 1011263,
+          "claude": 1000000,
+          "index": 410
+        },
+        "grokHeldAtStart": 2,
+        "daily": [
+          {
+            "d": "2026-12-23",
+            "grok": 1011263,
+            "claude": 1000000,
+            "index": 410
+          }
+        ]
+      },
       "daily": [
         {
           "d": "2026-12-23",
           "grok": 1011263,
           "claude": 1000000,
+          "codex": 1000000,
           "index": 410
         }
-      ]
+      ],
+      "valuationAt": "2026-12-23T04:59:29.526Z"
     }
   },
   "priceRefs": {

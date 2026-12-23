@@ -45,6 +45,8 @@
 const fs = require("fs");
 const path = require("path");
 const { CLAUDE_KEY, CLAUDE_RULES, makeEmptyClaudeBook, normalizeClaudeBook, settleClaudeBook, enterClaudeBook } = require("./lib/claude-practice");
+const { CODEX_KEY, CODEX_RULES, enterCodexBook, settleCodexBook } = require("./lib/codex-practice");
+const { makePracticeBook, normalizePracticeBook } = require("./lib/practice-book");
 const { updateProgramDuel } = require("./lib/program-duel");
 const { applySplitAdjustments, rememberPriceRefs } = require("./lib/split-adjust");
 
@@ -66,9 +68,8 @@ const HOLD_LIMIT_DAYS = Number(process.env.OBS_HOLD_LIMIT_DAYS || 126);
 //   risk : リスク均等（auto_trader.py の calc_lot_size と同じ考え方）。損切までの値幅から株数を逆算し、
 //          どの銘柄も損切時の損失が RISK_BUDGET 円で揃う。損切幅が極端に狭い銘柄への過大集中を防ぐため
 //          投入額は RISK_MAX_COST 円で頭打ち。損切ラインが無い銘柄は計算不能としてスキップ記録
-// これとは別に claude: Claude Code推奨の実践口座（売買ルールは lib/claude-practice.js）を同じ元手で動かし、
-// practice(Grok推奨) と成績を比べる（比較の記録は lib/program-duel.js）。候補リストと価格は共通だが、到達・決済の
-// 判定は自前で行う。実戦候補順位(candidateRanking)とLINE通知には含めない。
+// Claude Code と Codex の実践口座は独立した売買ルールで運用し、Grok と成績を比べる。
+// この2口座は実戦候補順位(candidateRanking)とLINE通知には含めない。
 // 以下は PF_VARIANTS の4種類の説明。
 // 購入するのは BUY_CATEGORIES のシグナル区分のみ。観測・カウント（到達/利確/損切）は全シグナル残す。
 // 2026-08-12: ライブ観測の期待値検証で購入対象を「統合買い候補」のみに絞った。
@@ -97,14 +98,24 @@ const PRACTICE_MIN_BUDGET = Math.max(1000, Number(process.env.OBS_PRACTICE_MIN_B
 const SL_COOLDOWN_DAYS = Math.max(0, Number(process.env.OBS_SL_COOLDOWN_DAYS || process.env.OBS_PRACTICE_SL_COOLDOWN_DAYS || 14));
 const MAX_SL_PCT = Math.min(0.3, Math.max(0.03, Number(process.env.OBS_MAX_SL_PCT || process.env.OBS_PRACTICE_MAX_SL_PCT || 0.10)));
 const PF_VARIANTS = ["practice", "fixed", "unit", "risk"];
-// Claude Code推奨の口座。元手と1銘柄の割合・同時保有数・期限は Grok の設定に合わせる（公平に比べるため）
-const claudeRules = {
-  ...CLAUDE_RULES,
+const practiceSettings = {
   positionPct: PRACTICE_POSITION_PCT,
   maxPositions: PRACTICE_MAX_POSITIONS,
   minBudget: PRACTICE_MIN_BUDGET,
   holdLimitDays: HOLD_LIMIT_DAYS
 };
+const claudeRules = { ...CLAUDE_RULES, ...practiceSettings };
+const codexRules = { ...CODEX_RULES, ...practiceSettings, lossCooldownDays: SL_COOLDOWN_DAYS };
+const INDEPENDENT_PROGRAMS = [
+  { key: CLAUDE_KEY, rules: claudeRules, enter: enterClaudeBook, settle: settleClaudeBook },
+  { key: CODEX_KEY, rules: codexRules, enter: enterCodexBook, settle: settleCodexBook }
+];
+const ALL_VARIANTS = [...PF_VARIANTS, ...INDEPENDENT_PROGRAMS.map((p) => p.key)];
+
+function independentHoldings(books) {
+  return INDEPENDENT_PROGRAMS.flatMap(({ key }) => Object.keys(books[key].positions));
+}
+
 const INDEX_CODE = "1306"; // TOPIX連動ETF。急落日の見送り判定と、成績比較の参考に使う
 const PF_HISTORY_LIMIT = 200;
 const PF_SKIPPED_LIMIT = 40;
@@ -322,6 +333,7 @@ function normalizeObs(obs) {
       }
     }
     m[CLAUDE_KEY] = normalizeClaudeBook(m[CLAUDE_KEY], PRACTICE_INITIAL_CAPITAL);
+    m[CODEX_KEY] = normalizePracticeBook(m[CODEX_KEY], PRACTICE_INITIAL_CAPITAL, CODEX_KEY);
     obs.portfolio[key] = m;
   }
   return obs;
@@ -563,7 +575,7 @@ async function refreshJudgePrices(priceMap, obs) {
   const codes = new Set();
   for (const key of ["standard", "relax"]) {
     for (const item of obs[key].active) codes.add(String(item.code));
-    for (const code of Object.keys(obs.portfolio[key][CLAUDE_KEY].positions)) codes.add(code);
+    for (const code of independentHoldings(obs.portfolio[key])) codes.add(code);
   }
   for (const code of Object.keys(obs.targets)) codes.add(String(code));
   const codeList = [...codes];
@@ -901,9 +913,9 @@ async function main() {
   const quotes = readJson(path.join(path.dirname(treasurePath), "market-data.json"), {}).instrumentQuotes || {};
   for (const a of applySplitAdjustments(obs, quotes, nowIso)) console.log(`株式分割を補正: ${a.code} 1:${a.factor}`);
 
-  // Claudeの保有銘柄は、スコアが下がってランキングデータから外れても日足の終値で追えるようにする
+  // Claude Code・Codexの保有銘柄は、スコアが下がってランキングデータから外れても日足の終値で追えるようにする
   for (const key of ["standard", "relax"]) {
-    for (const code of Object.keys(obs.portfolio[key][CLAUDE_KEY].positions)) {
+    for (const code of independentHoldings(obs.portfolio[key])) {
       const close = Number(quotes[code] && quotes[code].latest && quotes[code].latest.close);
       if (!Number.isFinite(priceMap[code]) && close > 0) priceMap[code] = close;
     }
@@ -931,8 +943,9 @@ async function main() {
     for (const key of ["standard", "relax"]) {
       for (const variant of PF_VARIANTS) obs.portfolio[key][variant] = makeEmptyPortfolio(variant);
       obs.portfolio[key][CLAUDE_KEY] = makeEmptyClaudeBook(PRACTICE_INITIAL_CAPITAL);
+      obs.portfolio[key][CODEX_KEY] = makePracticeBook(PRACTICE_INITIAL_CAPITAL, CODEX_KEY);
     }
-    obs.duel = {}; // 両者の口座が作り直されるので、成績比較も新しい起点から始める
+    obs.duel = {}; // 実践3口座が作り直されるので、成績比較も新しい起点から始める
     console.log(`RESET_PORTFOLIO: 仮想資金を初期化（実践=${PRACTICE_INITIAL_CAPITAL.toLocaleString()}円 / 他=${INITIAL_CAPITAL.toLocaleString()}円 × 標準/ゆるめ）`);
   }
 
@@ -1050,9 +1063,11 @@ async function main() {
     }
     data.active = stillActive;
 
-    // Claude Code推奨の口座は、観測の利確/損切ではなく自分のラインで手仕舞う
-    for (const r of settleClaudeBook(obs.portfolio[def.key][CLAUDE_KEY], { priceMap, nowIso, rules: claudeRules })) {
-      console.log(`Claude推奨の手仕舞い[${def.key}]: ${r.code} ${r.name} ${r.exitType} ${r.pnl >= 0 ? "+" : ""}${r.pnl}円`);
+    // 観測スペースから独立した口座は、それぞれの保有銘柄のラインで判定する。
+    for (const { key, rules, settle } of INDEPENDENT_PROGRAMS) {
+      for (const r of settle(obs.portfolio[def.key][key], { priceMap, nowIso, rules })) {
+        console.log(`${rules.label}の手仕舞い[${def.key}]: ${r.code} ${r.name} ${r.exitType} ${r.pnl >= 0 ? "+" : ""}${r.pnl}円`);
+      }
     }
   }
 
@@ -1092,10 +1107,11 @@ async function main() {
       label: "実践(Grok推奨)"
     },
     claude: { ...claudeRules, initialCapital: PRACTICE_INITIAL_CAPITAL },
+    codex: { ...codexRules, initialCapital: PRACTICE_INITIAL_CAPITAL },
     slCooldownDays: SL_COOLDOWN_DAYS,
     maxSlPct: MAX_SL_PCT,
     fillPolicy: "fresh-hit-only",
-    note: "仮想購入は統合買い候補のみ。確認候補・監視継続・見送りは対照群。4方式とも空き枠は新規到達だけ埋める（古い観測の先着補完なし）。損切後14日は同銘柄再エントリーしない。損切幅>10%は見送り。実践は資金100万・評価額15%・同時6本。利確までの7割まで進んだ実践の建玉は、損切を取得値に引き上げる。",
+    note: "Grokと検証3方式は統合買い候補の新規到達だけを購入し、損切後14日間と損切幅10%超は見送る。Claude Codeは統合買い候補と確認候補、Codexは統合買い候補を毎回見直す。実践3方式は独立した仮想口座で運用する。",
     since: "2026-08-12"
   };
   for (const def of modeDefs) {
@@ -1178,13 +1194,13 @@ async function main() {
     }
   }
 
-  // Claude Code推奨の買い判定。観測に入っているかどうかに関係なく、その日の目標を毎回見直す。
+  // Claude Code・Codex推奨の買い判定。観測に入っているかどうかに関係なく、その日の目標を毎回見直す。
   const indexPct = indexChangePct(indexQuote, today);
   obs.entryGuard.indexChangePct = indexPct;
   if (entryAllowed) {
     const verifiable = new Set(allStocks.filter((s) => s.quality !== "全市場発掘候補").map((s) => String(s.code || "").trim()));
     for (const def of modeDefs) {
-      const bought = enterClaudeBook(obs.portfolio[def.key][CLAUDE_KEY], {
+      const context = {
         targets: obs.targets,
         priceMap,
         thresholdOf: (target) => entryThreshold(target, def.factor),
@@ -1194,10 +1210,12 @@ async function main() {
         isExDividend: (code) => exDivToday && Array.isArray(divMonthsMap[code]) && divMonthsMap[code].includes(curMonth),
         indexChangePct: indexPct,
         bottomZone: Boolean(regime && regime.bottomZone),
-        nowIso,
-        rules: claudeRules
-      });
-      for (const b of bought) console.log(`Claude推奨の買い[${def.key}]: ${b.code} ${b.name} ${b.price}円 投入${b.cost}円`);
+        nowIso
+      };
+      for (const { key, rules, enter } of INDEPENDENT_PROGRAMS) {
+        const bought = enter(obs.portfolio[def.key][key], { ...context, rules });
+        for (const b of bought) console.log(`${rules.label}の買い[${def.key}]: ${b.code} ${b.name} ${b.price}円 投入${b.cost}円`);
+      }
     }
   }
 
@@ -1234,12 +1252,15 @@ async function main() {
 
   // 4) 仮想資金の評価額を最新価格で算出（価格が取れない保有銘柄は取得額で据え置き評価）
   for (const key of ["standard", "relax"]) {
-    for (const variant of [...PF_VARIANTS, CLAUDE_KEY]) {
+    for (const variant of ALL_VARIANTS) {
       const pf = obs.portfolio[key][variant];
       let positionValue = 0;
       let invested = 0;
       for (const [code, pos] of Object.entries(pf.positions)) {
         const cur = priceMap[code];
+        if (variant === "practice" || !PF_VARIANTS.includes(variant)) {
+          pos.markPrice = Number.isFinite(cur) ? cur : null;
+        }
         positionValue += Number.isFinite(cur) ? Number(pos.shares) * cur : Number(pos.investedAmount);
         invested += Number(pos.investedAmount);
       }
@@ -1381,7 +1402,7 @@ async function main() {
     standardActive: obs.standard.active.length,
     relaxActive: obs.relax.active.length,
     portfolio: Object.fromEntries(["standard", "relax"].map((key) => [key,
-      Object.fromEntries([...PF_VARIANTS, CLAUDE_KEY].map((variant) => {
+      Object.fromEntries(ALL_VARIANTS.map((variant) => {
         const pf = obs.portfolio[key][variant];
         return [variant, { equity: pf.equity, cash: pf.cash, positions: Object.keys(pf.positions).length }];
       }))

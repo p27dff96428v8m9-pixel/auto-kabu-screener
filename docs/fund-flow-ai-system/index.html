@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>日本版 資金フローAI v2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261223-claude-duel" />
+  <link rel="stylesheet" href="./styles.css?v=20261223-codex-3" />
 </head>
 <body>
   <header class="app-header">
@@ -88,12 +88,13 @@
         <div class="integrated-obs-section">
           <div class="obs-head">
             <h3>📈 買い目標到達 観測スペース（標準 / ゆるめ 別トラッキング）</h3>
-            <span class="obs-note">統合ランキング上位銘柄の買い目標（日次で固定）に価格が到達 → 各モードのスペースに自動記録。判定はサーバー側で約20分ごとに実行され、全端末で同じ観測状態を共有します。<b>仮想購入は「統合買い候補」のみ</b>（確認候補・監視継続・見送りは対照群。★Claude Code推奨だけは確認候補も買います）。★Claude Code推奨を除く4方式共通：空き枠は新規到達のみ（古い観測の先着補完なし）・損切後14日は同銘柄再エントリーなし・損切幅10%超は見送り。方式は5つ並行：★<b>実践(Grok推奨)</b>＝資金100万円・評価額の15%を1銘柄（ミニ株想定）・同時最大6本（最大稼働≈90%、資金が増えれば1銘柄額も自動増）／★<b>実践(Claude Code推奨)</b>＝Grok推奨と同じ元手・候補・株価で、売買ルールだけを変えた比較用／<b>100万円固定</b>／<b>1単元</b>／<b>リスク均等</b>（後者3つは検証用5,000万円）。利確までの7割まで進んだ実践の建玉は損切を取得値に上げます。利確/損切で資金が増減します。</span>
+            <span class="obs-note">統合ランキング上位の銘柄が買い目標に到達すると、モード別に記録します。約20分ごとに全端末で共有するデータを更新します。<b>Grok・Claude Code・Codexの仮想資金は各100万円、同時保有は各6銘柄まで</b>。GrokとCodexは統合買い候補、Claude Codeは確認候補も対象です。検証用の100万円固定・1単元・リスク均等は各5,000万円で運用します。</span>
             <div id="obsGlobalCounts" class="obs-global-counts" aria-live="polite"></div>
           </div>
           <div id="programDuelPanel" class="program-duel"></div>
           <div id="grokHoldingsPanel" class="grok-holdings-panel" aria-live="polite"></div>
           <div id="claudeHoldingsPanel" class="grok-holdings-panel program-claude" aria-live="polite"></div>
+          <div id="codexHoldingsPanel" class="grok-holdings-panel program-codex" aria-live="polite"></div>
           <div class="obs-panels">
             <div class="obs-panel" data-mode="standard">
               <div class="obs-panel-head">
@@ -310,6 +311,6 @@
     </p>
   </footer>
 
-  <script src="./app.js?v=20261223-claude-duel"></script>
+  <script src="./app.js?v=20261223-codex-3"></script>
 </body>
 </html>
