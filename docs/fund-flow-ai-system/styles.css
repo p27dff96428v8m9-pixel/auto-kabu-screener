@@ -2507,12 +2507,15 @@ footer p {
   white-space: nowrap;
 }
 
+/* 方式が増えて1行が長いので、方式の区切りで折り返す（スマホで横にはみ出さないように） */
 .obs-global-counts .mode-stat.standard {
   border-color: #166534;
+  white-space: normal;
 }
 
 .obs-global-counts .mode-stat.relax {
   border-color: #0369a1;
+  white-space: normal;
 }
 
 /* 実戦候補順位の一覧（どのモード×方式から実弾に使うか。損益率で自動更新） */
@@ -2721,11 +2724,11 @@ footer p {
 }
 
 .obs-pf-variant.recommended {
-  background: linear-gradient(90deg, rgba(217, 119, 6, 0.08), transparent);
+  background: linear-gradient(90deg, var(--program-wash, rgba(217, 119, 6, 0.08)), transparent);
   border-radius: 6px;
   padding: 6px 4px;
   margin: 2px 0;
-  border: 1px solid #fde68a;
+  border: 1px solid var(--program-line, #fde68a);
 }
 
 .obs-pf-label {
@@ -2740,9 +2743,9 @@ footer p {
 }
 
 .obs-pf-label.recommended {
-  background: #d97706;
-  color: #fffbeb;
-  border: 1px solid #b45309;
+  background: var(--program, #d97706);
+  color: var(--program-ink, #fffbeb);
+  border: 1px solid var(--program-strong, #b45309);
 }
 
 /* 実戦候補順位バッジ（第1候補=濃い金色→第4候補=薄グレーの順で目立たせる） */
@@ -2799,23 +2802,228 @@ footer p {
 }
 
 .obs-held.grok {
-  background: #d97706;
-  color: #fffbeb;
-  border: 1px solid #b45309;
+  background: var(--program, #d97706);
+  color: var(--program-ink, #fffbeb);
+  border: 1px solid var(--program-strong, #b45309);
 }
 
 .obs-card.grok-held {
-  background: #fffbeb;
-  border-color: #f59e0b;
-  box-shadow: inset 3px 0 0 #d97706;
+  background: var(--program-soft, #fffbeb);
+  border-color: var(--program-border, #f59e0b);
+  box-shadow: inset 3px 0 0 var(--program, #d97706);
 }
 
-/* ★実践(Grok推奨) 現在保有中パネル */
+/* 実践(Claude Code推奨) の色。Grok 用の部品をそのまま使い、色だけを差し替える */
+.program-claude {
+  --program: #6a4ce2;
+  --program-strong: #4b32b3;
+  --program-ink: #ffffff;
+  --program-text: #3d2a94;
+  --program-soft: #f6f4ff;
+  --program-wash: rgba(106, 76, 226, 0.08);
+  --program-line: #d6cdf9;
+  --program-border: #8f78ea;
+}
+
+/* Grok推奨 と Claude Code推奨 の成績比較 */
+.program-duel {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+}
+
+.program-duel .grok-holdings-head h4 {
+  color: #0f172a;
+}
+
+.duel-mode {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.duel-lead {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.duel-progress,
+.duel-sub {
+  font-size: 11px;
+  color: #475569;
+}
+
+.duel-sub {
+  margin: 6px 0;
+}
+
+.duel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+
+.duel-table th,
+.duel-table td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.duel-table th {
+  font-weight: 600;
+}
+
+.duel-table th[scope="row"],
+.duel-daily th:first-child {
+  text-align: left;
+  font-weight: 500;
+  color: #475569;
+}
+
+.duel-num {
+  font-size: 15px;
+}
+
+.duel-num.pos {
+  color: #166534;
+}
+
+.duel-num.neg {
+  color: #9f1239;
+}
+
+.duel-key,
+.duel-line {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.duel-key {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.duel-line {
+  width: 14px;
+  height: 2px;
+}
+
+.duel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: #334155;
+}
+
+.duel-chart {
+  position: relative;
+  height: 170px;
+}
+
+/* 描いた時の幅で親を押し広げないように浮かせる（画面を狭くした時に描き直せる） */
+.duel-chart svg {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+/* 枠線はキーボードで選んだ時だけ出す（指やマウスで触れた時は出さない） */
+.duel-chart svg:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.duel-chart text {
+  font-size: 10px;
+  fill: #475569;
+}
+
+.duel-chart .duel-end {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #0f172a;
+}
+
+.duel-tip {
+  position: absolute;
+  top: 6px;
+  display: grid;
+  gap: 1px;
+  padding: 5px 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  font-size: 11px;
+  color: #475569;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.duel-tip[hidden] {
+  display: none;
+}
+
+.duel-tip b {
+  color: #0f172a;
+}
+
+.program-duel details {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #334155;
+}
+
+.program-duel summary {
+  padding: 3px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.duel-scroll {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.duel-trades {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-trades li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 4px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.duel-trades .duel-key {
+  margin-right: 0;
+}
+
+.duel-trade-program {
+  font-weight: 700;
+}
+
+/* ★実践(Grok推奨 / Claude Code推奨) 現在保有中パネル */
 .grok-holdings-panel {
   margin: 0 0 12px;
   padding: 10px 12px;
-  background: linear-gradient(180deg, #fffbeb 0%, #fff 70%);
-  border: 1px solid #f59e0b;
+  background: linear-gradient(180deg, var(--program-soft, #fffbeb) 0%, #fff 70%);
+  border: 1px solid var(--program-border, #f59e0b);
   border-radius: 8px;
 }
 
@@ -2823,7 +3031,7 @@ footer p {
   margin: 0 0 2px;
   font-size: 14px;
   font-weight: 800;
-  color: #92400e;
+  color: var(--program-text, #92400e);
 }
 
 .grok-holdings-head .obs-note-small {
@@ -2845,7 +3053,7 @@ footer p {
 
 .grok-hold-mode {
   background: #ffffff;
-  border: 1px solid #fde68a;
+  border: 1px solid var(--program-line, #fde68a);
   border-radius: 6px;
   padding: 6px 8px;
 }
@@ -2861,12 +3069,12 @@ footer p {
 .grok-hold-count {
   font-size: 11px;
   font-weight: 700;
-  color: #92400e;
+  color: var(--program-text, #92400e);
 }
 
 .grok-hold-row {
   padding: 5px 0;
-  border-top: 1px dashed #fde68a;
+  border-top: 1px dashed var(--program-line, #fde68a);
 }
 
 .grok-hold-row:first-of-type {
@@ -2907,5 +3115,5 @@ footer p {
 .grok-hold-inline {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px dashed #fde68a;
+  border-top: 1px dashed var(--program-line, #fde68a);
 }

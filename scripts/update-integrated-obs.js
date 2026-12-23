@@ -44,6 +44,9 @@
 
 const fs = require("fs");
 const path = require("path");
+const { CLAUDE_KEY, CLAUDE_RULES, makeEmptyClaudeBook, normalizeClaudeBook, settleClaudeBook, enterClaudeBook } = require("./lib/claude-practice");
+const { updateProgramDuel } = require("./lib/program-duel");
+const { applySplitAdjustments, rememberPriceRefs } = require("./lib/split-adjust");
 
 const RELAX_FACTOR = 1.02;
 const RELAX_REF_CAP = 0.999; // ゆるめしきい値の上限: 目標設定時の基準価格 × 0.999
@@ -63,6 +66,10 @@ const HOLD_LIMIT_DAYS = Number(process.env.OBS_HOLD_LIMIT_DAYS || 126);
 //   risk : リスク均等（auto_trader.py の calc_lot_size と同じ考え方）。損切までの値幅から株数を逆算し、
 //          どの銘柄も損切時の損失が RISK_BUDGET 円で揃う。損切幅が極端に狭い銘柄への過大集中を防ぐため
 //          投入額は RISK_MAX_COST 円で頭打ち。損切ラインが無い銘柄は計算不能としてスキップ記録
+// これとは別に claude: Claude Code推奨の実践口座（売買ルールは lib/claude-practice.js）を同じ元手で動かし、
+// practice(Grok推奨) と成績を比べる（比較の記録は lib/program-duel.js）。候補リストと価格は共通だが、到達・決済の
+// 判定は自前で行う。実戦候補順位(candidateRanking)とLINE通知には含めない。
+// 以下は PF_VARIANTS の4種類の説明。
 // 購入するのは BUY_CATEGORIES のシグナル区分のみ。観測・カウント（到達/利確/損切）は全シグナル残す。
 // 2026-08-12: ライブ観測の期待値検証で購入対象を「統合買い候補」のみに絞った。
 //   - 標準: 確認候補 WR25% / 監視継続 WR8% が期待値を破壊（全体 WR23.6%, sumR -24.7）
@@ -90,6 +97,15 @@ const PRACTICE_MIN_BUDGET = Math.max(1000, Number(process.env.OBS_PRACTICE_MIN_B
 const SL_COOLDOWN_DAYS = Math.max(0, Number(process.env.OBS_SL_COOLDOWN_DAYS || process.env.OBS_PRACTICE_SL_COOLDOWN_DAYS || 14));
 const MAX_SL_PCT = Math.min(0.3, Math.max(0.03, Number(process.env.OBS_MAX_SL_PCT || process.env.OBS_PRACTICE_MAX_SL_PCT || 0.10)));
 const PF_VARIANTS = ["practice", "fixed", "unit", "risk"];
+// Claude Code推奨の口座。元手と1銘柄の割合・同時保有数・期限は Grok の設定に合わせる（公平に比べるため）
+const claudeRules = {
+  ...CLAUDE_RULES,
+  positionPct: PRACTICE_POSITION_PCT,
+  maxPositions: PRACTICE_MAX_POSITIONS,
+  minBudget: PRACTICE_MIN_BUDGET,
+  holdLimitDays: HOLD_LIMIT_DAYS
+};
+const INDEX_CODE = "1306"; // TOPIX連動ETF。急落日の見送り判定と、成績比較の参考に使う
 const PF_HISTORY_LIMIT = 200;
 const PF_SKIPPED_LIMIT = 40;
 const BUY_CATEGORIES = new Set(["統合買い候補"]);
@@ -305,9 +321,27 @@ function normalizeObs(obs) {
         };
       }
     }
+    m[CLAUDE_KEY] = normalizeClaudeBook(m[CLAUDE_KEY], PRACTICE_INITIAL_CAPITAL);
     obs.portfolio[key] = m;
   }
   return obs;
+}
+
+// そのモードで「買い目標に到達した」とみなす上限価格。
+// ゆるめは buy×1.02 だが、目標設定時の基準価格×0.999 を上限にする
+// （buyの割引率が2%未満だと ×1.02 が基準価格を超え、下がっていないのに即到達するため）
+function entryThreshold(target, factor) {
+  const threshold = Number(target.buy) * factor;
+  const refPrice = Number(target.price);
+  return factor !== 1 && Number.isFinite(refPrice) && refPrice > 0
+    ? Math.min(threshold, refPrice * RELAX_REF_CAP)
+    : threshold;
+}
+
+// 指数の前日比(%)。今日の気配がまだ無い時は null（急落かどうかを判定しない）。
+function indexChangePct(quote, today) {
+  if (!quote || !quote.at || !(quote.prevClose > 0) || jstDateKey(new Date(quote.at)) !== today) return null;
+  return Number(((quote.price / quote.prevClose - 1) * 100).toFixed(2));
 }
 
 // 到達＝購入。variant に応じて 実践%/100万円/1単元/リスク均等 を取得する。
@@ -413,7 +447,11 @@ async function fetchYahooDelayedPrice(code) {
     const price = Number(meta?.regularMarketPrice);
     if (!Number.isFinite(price) || price <= 0) return null;
     const time = Number(meta?.regularMarketTime);
-    return { price, at: Number.isFinite(time) ? new Date(time * 1000).toISOString() : null };
+    return {
+      price,
+      at: Number.isFinite(time) ? new Date(time * 1000).toISOString() : null,
+      prevClose: Number(meta?.chartPreviousClose) || null
+    };
   } catch {
     return null;
   } finally {
@@ -525,6 +563,7 @@ async function refreshJudgePrices(priceMap, obs) {
   const codes = new Set();
   for (const key of ["standard", "relax"]) {
     for (const item of obs[key].active) codes.add(String(item.code));
+    for (const code of Object.keys(obs.portfolio[key][CLAUDE_KEY].positions)) codes.add(code);
   }
   for (const code of Object.keys(obs.targets)) codes.add(String(code));
   const codeList = [...codes];
@@ -858,6 +897,18 @@ async function main() {
   const today = jstDateKey();
   const nowIso = new Date().toISOString();
 
+  // 株式分割があった銘柄は、保存済みの目標・保有を分割後の水準に直してから判定する
+  const quotes = readJson(path.join(path.dirname(treasurePath), "market-data.json"), {}).instrumentQuotes || {};
+  for (const a of applySplitAdjustments(obs, quotes, nowIso)) console.log(`株式分割を補正: ${a.code} 1:${a.factor}`);
+
+  // Claudeの保有銘柄は、スコアが下がってランキングデータから外れても日足の終値で追えるようにする
+  for (const key of ["standard", "relax"]) {
+    for (const code of Object.keys(obs.portfolio[key][CLAUDE_KEY].positions)) {
+      const close = Number(quotes[code] && quotes[code].latest && quotes[code].latest.close);
+      if (!Number.isFinite(priceMap[code]) && close > 0) priceMap[code] = close;
+    }
+  }
+
   // J-Quants(EOD)の価格を、判定対象銘柄だけ場中価格ソース（既定Yahoo遅延約20分/切替で立花証券リアルタイム）
   // で上書きして鮮度を補う。これにより利確/損切・買い目標到達を場中に検知できる。
   // 使ったソースは intradayPrices として公開し、観測スペースに「価格ソース」バッジで表示される。
@@ -866,6 +917,8 @@ async function main() {
   obs.intradayPrices = intraday
     ? { ...intraday, fetchedAt: nowIso }
     : { source: "eod-only", refreshed: 0, total: 0, latestQuoteAt: null, fetchedAt: nowIso };
+  const indexQuote = resolvePriceSource() === "off" ? null : await fetchYahooDelayedPrice(INDEX_CODE);
+  if (indexQuote) priceMap[INDEX_CODE] = indexQuote.price;
 
   const summary = { settled: 0, hits: { standard: 0, relax: 0 } };
   // この実行で新たに買い目標到達した銘柄を集約（code -> 全方式の結果）。実行末に1銘柄=1通でLINE通知。
@@ -877,7 +930,9 @@ async function main() {
   if (process.env.RESET_PORTFOLIO === "1" || process.env.RESET_PORTFOLIO === "true") {
     for (const key of ["standard", "relax"]) {
       for (const variant of PF_VARIANTS) obs.portfolio[key][variant] = makeEmptyPortfolio(variant);
+      obs.portfolio[key][CLAUDE_KEY] = makeEmptyClaudeBook(PRACTICE_INITIAL_CAPITAL);
     }
+    obs.duel = {}; // 両者の口座が作り直されるので、成績比較も新しい起点から始める
     console.log(`RESET_PORTFOLIO: 仮想資金を初期化（実践=${PRACTICE_INITIAL_CAPITAL.toLocaleString()}円 / 他=${INITIAL_CAPITAL.toLocaleString()}円 × 標準/ゆるめ）`);
   }
 
@@ -994,6 +1049,11 @@ async function main() {
       }
     }
     data.active = stillActive;
+
+    // Claude Code推奨の口座は、観測の利確/損切ではなく自分のラインで手仕舞う
+    for (const r of settleClaudeBook(obs.portfolio[def.key][CLAUDE_KEY], { priceMap, nowIso, rules: claudeRules })) {
+      console.log(`Claude推奨の手仕舞い[${def.key}]: ${r.code} ${r.name} ${r.exitType} ${r.pnl >= 0 ? "+" : ""}${r.pnl}円`);
+    }
   }
 
   // 2) 保存済みの固定目標に対する到達判定（目標は前回のJST日付切替時点の値）
@@ -1031,6 +1091,7 @@ async function main() {
       fillPolicy: "fresh-hit-only",
       label: "実践(Grok推奨)"
     },
+    claude: { ...claudeRules, initialCapital: PRACTICE_INITIAL_CAPITAL },
     slCooldownDays: SL_COOLDOWN_DAYS,
     maxSlPct: MAX_SL_PCT,
     fillPolicy: "fresh-hit-only",
@@ -1056,13 +1117,7 @@ async function main() {
       if (!Number.isFinite(buy) || buy <= 0) continue;
       // すでに損切ライン以下まで崩れている場合はエントリー機会として不適切なので追跡しない
       if (Number.isFinite(sl) && curPrice <= sl) continue;
-      // ゆるめは buy×1.02 だが、目標設定時の基準価格×0.999 を上限にする
-      // （buyの割引率が2%未満だと ×1.02 が基準価格を超え、下がっていないのに即到達するため）
-      const refPrice = Number(target.price);
-      let threshold = buy * def.factor;
-      if (def.factor !== 1 && Number.isFinite(refPrice) && refPrice > 0) {
-        threshold = Math.min(threshold, refPrice * RELAX_REF_CAP);
-      }
+      const threshold = entryThreshold(target, def.factor);
       if (curPrice <= threshold) {
         data.active.push({
           code,
@@ -1123,6 +1178,29 @@ async function main() {
     }
   }
 
+  // Claude Code推奨の買い判定。観測に入っているかどうかに関係なく、その日の目標を毎回見直す。
+  const indexPct = indexChangePct(indexQuote, today);
+  obs.entryGuard.indexChangePct = indexPct;
+  if (entryAllowed) {
+    const verifiable = new Set(allStocks.filter((s) => s.quality !== "全市場発掘候補").map((s) => String(s.code || "").trim()));
+    for (const def of modeDefs) {
+      const bought = enterClaudeBook(obs.portfolio[def.key][CLAUDE_KEY], {
+        targets: obs.targets,
+        priceMap,
+        thresholdOf: (target) => entryThreshold(target, def.factor),
+        categoryOf: getCategoryLabel,
+        compare: qualityCmp,
+        isTradable: (code) => verifiable.has(code),
+        isExDividend: (code) => exDivToday && Array.isArray(divMonthsMap[code]) && divMonthsMap[code].includes(curMonth),
+        indexChangePct: indexPct,
+        bottomZone: Boolean(regime && regime.bottomZone),
+        nowIso,
+        rules: claudeRules
+      });
+      for (const b of bought) console.log(`Claude推奨の買い[${def.key}]: ${b.code} ${b.name} ${b.price}円 投入${b.cost}円`);
+    }
+  }
+
   if (exDivSkipped.size) {
     obs.entryGuard.exDivSkippedCodes = [...exDivSkipped];
     console.log(`権利落ち日見送り: ${[...exDivSkipped].join(", ")}`);
@@ -1156,7 +1234,7 @@ async function main() {
 
   // 4) 仮想資金の評価額を最新価格で算出（価格が取れない保有銘柄は取得額で据え置き評価）
   for (const key of ["standard", "relax"]) {
-    for (const variant of PF_VARIANTS) {
+    for (const variant of [...PF_VARIANTS, CLAUDE_KEY]) {
       const pf = obs.portfolio[key][variant];
       let positionValue = 0;
       let invested = 0;
@@ -1171,6 +1249,8 @@ async function main() {
       pf.updatedAt = nowIso;
     }
   }
+  updateProgramDuel(obs, { today, nowIso, indexPrice: priceMap[INDEX_CODE], capital: PRACTICE_INITIAL_CAPITAL });
+  rememberPriceRefs(obs, quotes);
 
   // 5) 実戦候補の優先順位: 全バケットを損益率でランク付けし、同率は STRUCTURAL_PRIORITY 順。
   //    どの通知・方式を実弾に使うか絞るための表示用（観測スペースのバッジ / LINE通知に反映）。
@@ -1301,7 +1381,7 @@ async function main() {
     standardActive: obs.standard.active.length,
     relaxActive: obs.relax.active.length,
     portfolio: Object.fromEntries(["standard", "relax"].map((key) => [key,
-      Object.fromEntries(PF_VARIANTS.map((variant) => {
+      Object.fromEntries([...PF_VARIANTS, CLAUDE_KEY].map((variant) => {
         const pf = obs.portfolio[key][variant];
         return [variant, { equity: pf.equity, cash: pf.cash, positions: Object.keys(pf.positions).length }];
       }))

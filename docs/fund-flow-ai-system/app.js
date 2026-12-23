@@ -2542,9 +2542,16 @@ const PF_VARIANT_DEFS = [
   {
     key: "practice",
     label: "実践(Grok推奨)",
-    short: "実践",
+    short: "Grok",
     recommended: true,
     hint: "少資金向けGrok推奨（バランスB）。初期100万円・評価額の約15%を1銘柄（ミニ株想定）・同時最大6本（最大稼働≈90%）・統合買い候補のみ。空き枠は新規到達だけ埋める（古い観測の先着補完なし）。損切後14日は同銘柄を再エントリーしない。損切幅が10%超の銘柄は見送り。利確までの7割まで進んだ建玉は、損切を取得値に引き上げます。資金が増えると1銘柄の投入額も自動で増える。"
+  },
+  {
+    key: "claude",
+    label: "実践(Claude Code推奨)",
+    short: "Claude",
+    recommended: true,
+    hint: "Claude Codeが作った売買ルール。元手100万円・1銘柄の割合・同時保有数・候補・株価・判定のタイミングはGrok推奨と同じ。統合買い候補と確認候補が、その日の買い目標以下にある時に買う（新規到達だけでなく毎回見直す）。取得値から+5×ATRで利確、-2.5×ATRで損切（ATR＝普段の1日の値幅）。+2.5×ATRまで進んだら損切を取得値に引き上げる。TOPIX ETFが前日比-1%以上下げている時・権利落ち日・当日に手仕舞った銘柄・全市場発掘の銘柄は買わない。底値圏の日は1銘柄の割合を2倍にする。"
   },
   {
     key: "fixed",
@@ -2574,7 +2581,7 @@ function formatYen(value) {
 }
 
 function initialCapitalForClient(variant) {
-  return variant === "practice" ? PF_PRACTICE_CAPITAL : PF_INITIAL_CAPITAL;
+  return variant === "practice" || variant === "claude" ? PF_PRACTICE_CAPITAL : PF_INITIAL_CAPITAL;
 }
 
 function makeEmptyPortfolioClient(variant = "fixed") {
@@ -2613,10 +2620,11 @@ function getPortfolioVariants(obs, modeKey) {
   return (m && typeof m === 'object') ? m : null;
 }
 
-// 実践(Grok推奨)の現在保有を、現値・含み・利確/損切付きで返す
-function listPracticePositions(obs, modeKey, stockMap) {
+// 実践(Grok推奨 / Claude Code推奨)の現在保有を、現値・含み・利確/損切付きで返す。
+// 利確/損切は、Claude は建玉ごとに自前のライン、Grok は観測中の銘柄のラインを使う。
+function listProgramPositions(obs, modeKey, stockMap, programKey) {
   const variants = getPortfolioVariants(obs, modeKey);
-  const pf = variants && variants.practice;
+  const pf = variants && variants[programKey];
   const positions = pf && pf.positions && typeof pf.positions === 'object' ? pf.positions : {};
   const active = ((obs[modeKey] || {}).active || []);
   const activeByCode = Object.fromEntries(active.map((it) => [String(it.code || '').trim(), it]));
@@ -2627,7 +2635,7 @@ function listPracticePositions(obs, modeKey, stockMap) {
   }).map((code) => {
     const pos = positions[code] || {};
     const latest = stockMap && stockMap[code];
-    const item = activeByCode[code];
+    const item = programKey === 'claude' ? pos : activeByCode[code];
     const curP = latest && Number.isFinite(Number(latest.price)) ? Number(latest.price) : null;
     const entry = Number(pos.entryPrice);
     const shares = Number(pos.shares);
@@ -2649,7 +2657,7 @@ function listPracticePositions(obs, modeKey, stockMap) {
       pnlPct,
       buy: item ? item.buy : null,
       tp: item ? item.tp : null,
-      sl: item ? item.sl : null
+      sl: programKey === 'claude' && pos.breakevenArmed ? Math.max(Number(pos.sl), entry) : (item ? item.sl : null)
     };
   });
 }
@@ -2660,9 +2668,9 @@ function formatHoldDate(iso) {
   return isNaN(d) ? '-' : d.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' });
 }
 
-function renderPracticeHoldRows(holds) {
+function renderProgramHoldRows(holds, programKey) {
   if (!holds.length) {
-    return '<p class="grok-hold-empty">現在、実践(Grok推奨)で保有中の銘柄はありません。</p>';
+    return `<p class="grok-hold-empty">現在、${variantLabel(programKey)}で保有中の銘柄はありません。</p>`;
   }
   return holds.map((h) => {
     const pnlCls = h.pnlPct > 0 ? 'pos' : (h.pnlPct < 0 ? 'neg' : '');
@@ -2692,19 +2700,20 @@ function renderPracticeHoldRows(holds) {
   }).join('');
 }
 
-function renderGrokHoldingsPanel(obs, stockMap) {
-  const el = document.getElementById('grokHoldingsPanel');
+function renderProgramHoldingsPanel(obs, stockMap, programKey) {
+  const isClaude = programKey === 'claude';
+  const el = document.getElementById(isClaude ? 'claudeHoldingsPanel' : 'grokHoldingsPanel');
   if (!el) return;
-  const gate = obs.buyGate && obs.buyGate.practice ? obs.buyGate.practice : null;
+  const gate = (obs.buyGate && obs.buyGate[programKey]) || (obs.buyGate && obs.buyGate.practice) || null;
   const maxPos = (gate && gate.maxPositions) || 4;
   const modes = [
     { key: 'standard', label: '標準' },
     { key: 'relax', label: 'ゆるめ' }
   ];
   const blocks = modes.map((m) => {
-    const holds = listPracticePositions(obs, m.key, stockMap);
+    const holds = listProgramPositions(obs, m.key, stockMap, programKey);
     const variants = getPortfolioVariants(obs, m.key);
-    const pf = variants && variants.practice;
+    const pf = variants && variants[programKey];
     const equity = pf && Number.isFinite(Number(pf.equity)) ? Number(pf.equity) : null;
     const initial = pf ? (Number(pf.initialCapital) || PF_PRACTICE_CAPITAL) : PF_PRACTICE_CAPITAL;
     const totalPnl = equity != null ? equity - initial : null;
@@ -2713,7 +2722,9 @@ function renderGrokHoldingsPanel(obs, stockMap) {
     const eqText = equity != null
       ? `評価 ${formatYen(equity)}円 (${totalPnl >= 0 ? '+' : ''}${formatYen(totalPnl)}円 / ${totalPnl >= 0 ? '+' : ''}${totalPct}%)`
       : '評価 —';
-    const skips = ((pf && pf.skipped) || []).filter((s) => /クールダウン|損切幅/.test(String(s.reason || '')));
+    const skips = ((pf && pf.skipped) || []).filter((s) => (isClaude
+      ? /指数が|権利落ち|当日に/.test(String(s.reason || '')) && Date.now() - Date.parse(s.at) < 7 * 86400000
+      : /クールダウン|損切幅/.test(String(s.reason || ''))));
     const seen = new Set();
     const skipLine = skips.filter((s) => {
       if (seen.has(s.code)) return false;
@@ -2721,7 +2732,7 @@ function renderGrokHoldingsPanel(obs, stockMap) {
       return true;
     }).slice(0, 3).map((s) => `${s.name || s.code}（${s.reason}）`).join(' / ');
     const skipHtml = skipLine
-      ? `<p class="grok-hold-empty">見送り: ${skipLine}</p>`
+      ? `<p class="grok-hold-empty">見送り${isClaude ? '（この7日）' : ''}: ${skipLine}</p>`
       : '';
     return `
       <div class="grok-hold-mode">
@@ -2730,18 +2741,265 @@ function renderGrokHoldingsPanel(obs, stockMap) {
           <span class="grok-hold-count">${holds.length}/${maxPos}本</span>
           <span class="obs-pf-equity ${cls}">${eqText}</span>
         </div>
-        ${renderPracticeHoldRows(holds)}
+        ${renderProgramHoldRows(holds, programKey)}
         ${skipHtml}
       </div>
     `;
   }).join('');
+  const note = isClaude
+    ? `元手・1銘柄の割合（約15%）・同時最大${maxPos}本・候補・株価はGrok推奨と同じで、売買の決め方だけが違います。統合買い候補に加えて確認候補も買い、枠が空けば毎回見直して埋めます。利確は取得値から+5×ATR、損切は-2.5×ATR（ATR＝普段の1日の値幅）。TOPIX ETFが前日比-1%以上下げている時は買いません。標準とゆるめは別枠です。`
+    : `実弾に近い仮想保有（評価額の約15%×同時最大${maxPos}本）。空き枠は新規の統合買い候補到達だけ埋める。損切後14日は同銘柄再エントリーなし、損切幅10%超は見送り。標準とゆるめは別枠です。`;
   el.innerHTML = `
     <div class="grok-holdings-head">
-      <h4>★ 実践(Grok推奨) 現在保有中</h4>
-      <span class="obs-note-small">実弾に近い仮想保有（評価額の約15%×同時最大${maxPos}本）。空き枠は新規の統合買い候補到達だけ埋める。損切後14日は同銘柄再エントリーなし、損切幅10%超は見送り。標準とゆるめは別枠です。</span>
+      <h4>★ ${variantLabel(programKey)} 現在保有中</h4>
+      <span class="obs-note-small">${note}</span>
     </div>
     <div class="grok-holdings-grid">${blocks}</div>
   `;
+}
+
+// === 実践(Grok推奨) と 実践(Claude Code推奨) の成績比較 ===
+// 起点の評価額と日ごとの推移は、サーバー側 scripts/lib/program-duel.js が obs.duel に記録する。
+// ここでは起点からの増減率にそろえ、決済履歴から勝敗を数えて並べる。
+const DUEL_ENOUGH_TRADES = 30; // どちらもこの件数の決済がたまるまでは、順位を参考扱いにする
+const DUEL_COLORS = { grok: '#d97706', claude: '#6a4ce2', index: '#64748b' };
+const DUEL_NAMES = { grok: 'Grok', claude: 'Claude Code', index: 'TOPIX ETF' };
+const DUEL_EXIT_LABELS = { tp: '利確', sl: '損切', breakeven: '取得値で撤退', timeout: '期限' };
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function formatSignedPct(value, digits = 2) {
+  if (!Number.isFinite(value)) return '-';
+  const text = Math.abs(value).toFixed(digits);
+  return `${Number(text) === 0 ? '±' : value > 0 ? '+' : '-'}${text}%`;
+}
+
+function getProgramDuel(obs, modeKey) {
+  const duel = obs.duel && obs.duel[modeKey];
+  const books = getPortfolioVariants(obs, modeKey);
+  if (!duel || !duel.start || !books || !books.practice || !books.claude) return null;
+  const since = Date.parse(duel.startedAt);
+  const change = (value, base) => (Number(value) > 0 && Number(base) > 0 ? (Number(value) / Number(base) - 1) * 100 : null);
+  const rows = (duel.daily || []).map((r) => ({
+    d: r.d,
+    grok: change(r.grok, duel.start.grok),
+    claude: change(r.claude, duel.start.claude),
+    index: change(r.index, duel.start.index)
+  }));
+  const summarize = (key, book) => {
+    const trades = (book.history || []).filter((h) => Date.parse(h.exitAt) >= since);
+    const wins = trades.filter((h) => Number(h.pnl) > 0).length;
+    let peak = 0;
+    let drawdown = 0;
+    for (const row of rows) {
+      peak = Math.max(peak, row[key]);
+      drawdown = Math.min(drawdown, ((100 + row[key]) / (100 + peak) - 1) * 100);
+    }
+    return {
+      ret: change(book.equity, duel.start[key]),
+      equity: Number(book.equity),
+      trades,
+      wins,
+      losses: trades.length - wins,
+      winPct: trades.length ? (wins / trades.length) * 100 : null,
+      avgPct: trades.length ? trades.reduce((sum, h) => sum + Number(h.pnlPct || 0), 0) / trades.length : null,
+      drawdown,
+      held: Object.keys(book.positions || {}).length
+    };
+  };
+  return {
+    duel,
+    rows,
+    grok: summarize('grok', books.practice),
+    claude: summarize('claude', books.claude),
+    indexRet: rows.length ? rows[rows.length - 1].index : null
+  };
+}
+
+function duelLeadText({ grok, claude }) {
+  const gap = claude.ret - grok.ret;
+  if (Math.abs(gap) < 0.05) return 'いまはほぼ同じ';
+  return `いま上: ${gap > 0 ? DUEL_NAMES.claude : DUEL_NAMES.grok}（${Math.abs(gap).toFixed(2)}ポイント差）`;
+}
+
+function duelTableHtml({ grok, claude }) {
+  const tone = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+  const rows = [
+    ['損益率', (s) => `<b class="duel-num ${tone(s.ret)}">${formatSignedPct(s.ret)}</b>`],
+    ['評価額', (s) => `${formatYen(s.equity)}円`],
+    ['決済', (s) => `${s.trades.length}件`],
+    ['勝敗', (s) => (s.trades.length ? `${s.wins}勝${s.losses}敗` : '-')],
+    ['勝率', (s) => (s.winPct == null ? '-' : `${s.winPct.toFixed(0)}%`)],
+    ['1回の平均損益', (s) => (s.avgPct == null ? '-' : formatSignedPct(s.avgPct, 1))],
+    ['最大の落ち込み', (s) => (s.drawdown < 0 ? `${s.drawdown.toFixed(1)}%` : '0%')],
+    ['保有中', (s) => `${s.held}銘柄`]
+  ];
+  const head = (key) => `<th scope="col"><i class="duel-key" style="background:${DUEL_COLORS[key]}"></i>${DUEL_NAMES[key]}</th>`;
+  return `
+    <table class="duel-table">
+      <thead><tr><td></td>${head('grok')}${head('claude')}</tr></thead>
+      <tbody>${rows.map(([label, cell]) => `<tr><th scope="row">${label}</th><td>${cell(grok)}</td><td>${cell(claude)}</td></tr>`).join('')}</tbody>
+    </table>
+  `;
+}
+
+function duelTradesHtml(data) {
+  const trades = ['grok', 'claude']
+    .flatMap((key) => data[key].trades.map((h) => ({ ...h, key })))
+    .sort((a, b) => Date.parse(b.exitAt) - Date.parse(a.exitAt));
+  if (!trades.length) return '<p class="grok-hold-empty">比較を始めてから決済した銘柄はまだありません。</p>';
+  return `<ul class="duel-trades">${trades.map((h) => `
+    <li>
+      <i class="duel-key" style="background:${DUEL_COLORS[h.key]}"></i>
+      <span class="duel-trade-program">${DUEL_NAMES[h.key]}</span>
+      <span>${escapeHtml(h.code)} ${escapeHtml(h.name)}</span>
+      <span>${DUEL_EXIT_LABELS[h.exitType] || ''}</span>
+      <span class="obs-ret ${Number(h.pnl) > 0 ? 'pos' : 'neg'}">${formatSignedPct(Number(h.pnlPct), 1)}</span>
+      <span>${Number(h.pnl) >= 0 ? '+' : ''}${formatYen(h.pnl)}円</span>
+      <span>${formatHoldDate(h.entryAt)}→${formatHoldDate(h.exitAt)}</span>
+    </li>`).join('')}</ul>`;
+}
+
+function duelDailyHtml(rows) {
+  return `
+    <table class="duel-table duel-daily">
+      <thead><tr><th scope="col">日付</th><th scope="col">${DUEL_NAMES.grok}</th><th scope="col">${DUEL_NAMES.claude}</th><th scope="col">${DUEL_NAMES.index}</th></tr></thead>
+      <tbody>${[...rows].reverse().map((r) => `<tr><th scope="row">${escapeHtml(r.d.replace(/-/g, '/'))}</th><td>${formatSignedPct(r.grok)}</td><td>${formatSignedPct(r.claude)}</td><td>${formatSignedPct(r.index)}</td></tr>`).join('')}</tbody>
+    </table>
+  `;
+}
+
+function renderProgramDuelPanel(obs) {
+  const el = document.getElementById('programDuelPanel');
+  if (!el) return;
+  const modes = [{ key: 'standard', label: '標準' }, { key: 'relax', label: 'ゆるめ' }];
+  const data = Object.fromEntries(modes.map((m) => [m.key, getProgramDuel(obs, m.key)]));
+  const head = `
+    <div class="grok-holdings-head">
+      <h4>⚖ 成績比較: Grok推奨 と Claude Code推奨</h4>
+      <span class="obs-note-small">元手・候補・株価・判定のタイミングは同じで、売買ルールだけが違います。比較を始めた日の評価額からの増減で比べます。決済がどちらも${DUEL_ENOUGH_TRADES}件（半年ほど）たまるまでは、順位は参考です。</span>
+    </div>`;
+  if (!modes.some((m) => data[m.key])) {
+    el.innerHTML = `${head}<p class="grok-hold-empty">次回のサーバー更新から比較を始めます。</p>`;
+    return;
+  }
+  // 60秒ごとの再描画で、開いていた明細が閉じないようにする
+  const open = new Set([...el.querySelectorAll('details[open]')].map((d) => d.dataset.key));
+  const details = (key, title, body) => `<details data-key="${key}"${open.has(key) ? ' open' : ''}><summary>${title}</summary><div class="duel-scroll">${body}</div></details>`;
+  el.innerHTML = `${head}<div class="grok-holdings-grid">${modes.map((m) => {
+    const d = data[m.key];
+    if (!d) return '';
+    const heldNote = d.duel.grokHeldAtStart ? `・Grokは${d.duel.grokHeldAtStart}銘柄を保有した状態から` : '';
+    const count = (s) => Math.min(s.trades.length, DUEL_ENOUGH_TRADES);
+    const enough = Math.min(d.grok.trades.length, d.claude.trades.length) >= DUEL_ENOUGH_TRADES;
+    return `
+      <div class="duel-mode">
+        <div class="grok-hold-mode-head">
+          <span class="obs-mode-badge ${m.key}">${m.label}</span>
+          <span class="duel-lead">${duelLeadText(d)}</span>
+          ${enough ? '' : `<span class="duel-progress">参考（決済 Grok ${count(d.grok)}/${DUEL_ENOUGH_TRADES}・Claude ${count(d.claude)}/${DUEL_ENOUGH_TRADES}件）</span>`}
+        </div>
+        ${duelTableHtml(d)}
+        <p class="duel-sub">${formatHoldDate(d.duel.startedAt)}から${heldNote}。同じ期間のTOPIX ETFは${formatSignedPct(d.indexRet)}</p>
+        ${d.rows.length >= 2
+          ? `<div class="duel-legend">${['grok', 'claude', 'index'].map((k) => `<span><i class="duel-line" style="background:${DUEL_COLORS[k]}"></i>${DUEL_NAMES[k]}</span>`).join('')}</div>
+             <div class="duel-chart" data-mode="${m.key}" aria-label="${m.label}モードの損益率の推移"></div>`
+          : '<p class="grok-hold-empty">推移のグラフは、記録が2日分たまると表示されます。</p>'}
+        ${details(`${m.key}-trades`, `決済した銘柄（${d.grok.trades.length + d.claude.trades.length}件）`, duelTradesHtml(d))}
+        ${d.rows.length >= 2 ? details(`${m.key}-daily`, '日ごとの損益率', duelDailyHtml(d.rows)) : ''}
+      </div>
+    `;
+  }).join('')}</div>`;
+  el.querySelectorAll('.duel-chart').forEach((box) => {
+    const rows = [{ d: '開始', grok: 0, claude: 0, index: 0 }, ...data[box.dataset.mode].rows];
+    let drawnWidth = 0;
+    new ResizeObserver(() => {
+      if (!box.clientWidth || box.clientWidth === drawnWidth) return;
+      drawnWidth = box.clientWidth;
+      drawDuelChart(box, rows);
+    }).observe(box);
+  });
+}
+
+// 起点からの損益率の折れ線。マウス・指・矢印キーで、その日の3つの値を読める。
+function drawDuelChart(box, rows) {
+  const keys = ['index', 'grok', 'claude'];
+  const width = box.clientWidth;
+  const height = 170;
+  const pad = { top: 10, right: 88, bottom: 20, left: 44 };
+  const values = rows.flatMap((r) => keys.map((k) => r[k])).filter(Number.isFinite);
+  const span = Math.max(0.4, Math.max(...values) - Math.min(...values));
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find((s) => span / s <= 5) || 200;
+  const lo = Math.floor(Math.min(...values) / step) * step;
+  const hi = Math.max(lo + step, Math.ceil(Math.max(...values) / step) * step);
+  const x = (i) => pad.left + (i / (rows.length - 1)) * (width - pad.left - pad.right);
+  const y = (v) => pad.top + ((hi - v) / (hi - lo)) * (height - pad.top - pad.bottom);
+  const digits = step < 1 ? 1 : 0;
+  const line = (k) => {
+    let d = '';
+    rows.forEach((r, i) => {
+      if (Number.isFinite(r[k])) d += `${d ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`;
+    });
+    return `<path d="${d}" stroke="${DUEL_COLORS[k]}" stroke-width="${k === 'index' ? 1.5 : 2}"/>`;
+  };
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Number(v.toFixed(2)));
+  const last = rows.length - 1;
+  const shortDate = (d) => d.slice(5).split('-').map(Number).join('/');
+  // 右端の名前は、2本の終点が離れている時だけ付ける（近い時は凡例と表に任せる）
+  const labelled = Math.abs(y(rows[last].grok) - y(rows[last].claude)) >= 13 ? ['grok', 'claude'] : [];
+  box.innerHTML = `
+    <svg width="${width}" height="${height}" tabindex="0" role="img" aria-label="${box.getAttribute('aria-label')}。最新は Grok ${formatSignedPct(rows[last].grok)}、Claude Code ${formatSignedPct(rows[last].claude)}">
+      ${ticks.map((v) => `<line x1="${pad.left}" x2="${width - pad.right}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}"/>
+        <text x="${pad.left - 6}" y="${y(v) + 3}" text-anchor="end">${v > 0 ? '+' : ''}${v.toFixed(digits)}%</text>`).join('')}
+      <text x="${x(0)}" y="${height - 5}">${shortDate(rows[1].d)}</text>
+      <text x="${x(last)}" y="${height - 5}" text-anchor="end">${shortDate(rows[last].d)}</text>
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round">${keys.map(line).join('')}</g>
+      ${['grok', 'claude'].map((k) => `<circle cx="${x(last)}" cy="${y(rows[last][k])}" r="4" fill="${DUEL_COLORS[k]}" stroke="#fff" stroke-width="2"/>`).join('')}
+      ${labelled.map((k) => `<text class="duel-end" x="${x(last) + 9}" y="${y(rows[last][k]) + 3}">${k === 'grok' ? 'Grok' : 'Claude'} ${formatSignedPct(rows[last][k], 1)}</text>`).join('')}
+      <line class="duel-cross" y1="${pad.top}" y2="${height - pad.bottom}" stroke="#64748b" visibility="hidden"/>
+    </svg>
+    <div class="duel-tip" hidden></div>
+  `;
+  const svg = box.querySelector('svg');
+  const cross = box.querySelector('.duel-cross');
+  const tip = box.querySelector('.duel-tip');
+  let current = last;
+  const show = (i) => {
+    current = Math.max(0, Math.min(last, i));
+    const row = rows[current];
+    cross.setAttribute('x1', x(current));
+    cross.setAttribute('x2', x(current));
+    cross.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<span>${escapeHtml(row.d.replace(/-/g, '/'))}</span>${['grok', 'claude', 'index'].map((k) => `<span><i class="duel-line" style="background:${DUEL_COLORS[k]}"></i><b>${formatSignedPct(row[k])}</b> ${DUEL_NAMES[k]}</span>`).join('')}`;
+    tip.hidden = false;
+    const left = x(current) + 10;
+    tip.style.left = `${left + tip.offsetWidth > width ? x(current) - 10 - tip.offsetWidth : left}px`;
+  };
+  const hide = () => {
+    tip.hidden = true;
+    cross.setAttribute('visibility', 'hidden');
+  };
+  const follow = (e) => {
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    show(Math.round(((px - pad.left) / (width - pad.left - pad.right)) * last));
+  };
+  svg.addEventListener('pointermove', follow);
+  svg.addEventListener('pointerdown', follow);
+  // 指の場合は離しても表示を残し、ほかの場所に触れた時（blur）に消す
+  svg.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') hide();
+  });
+  svg.addEventListener('pointercancel', hide);
+  svg.addEventListener('focus', () => show(current));
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
 }
 
 // 実戦候補順位（サーバー側 candidateRanking）。どのモード×方式の通知を実弾に使うかの目安。
@@ -2770,7 +3028,7 @@ function renderPortfolioPanel(modeKey, obs) {
   const rows = defs.map((def) => {
     const pf = variants[def.key];
     if (!pf || !Number.isFinite(Number(pf.cash))) {
-      return `<div class="obs-pf-variant${def.recommended ? ' recommended' : ''}"><span class="obs-pf-label${def.recommended ? ' recommended' : ''}" title="${def.hint}">${def.recommended ? '★ ' : ''}${def.label}</span><span class="obs-pf-note">次回サーバー更新から開始</span></div>`;
+      return `<div class="obs-pf-variant${def.recommended ? ' recommended' : ''}${def.key === 'claude' ? ' program-claude' : ''}"><span class="obs-pf-label${def.recommended ? ' recommended' : ''}" title="${def.hint}">${def.recommended ? '★ ' : ''}${def.label}</span><span class="obs-pf-note">次回サーバー更新から開始</span></div>`;
     }
     const initial = Number(pf.initialCapital) || initialCapitalForClient(def.key);
     const equity = Number.isFinite(Number(pf.equity)) ? Number(pf.equity) : Number(pf.cash);
@@ -2785,19 +3043,23 @@ function renderPortfolioPanel(modeKey, obs) {
     const rankBasis = obs.candidateRanking ? obs.candidateRanking.basis : null;
     const rankHtml = rank
       ? `<span class="obs-pf-rank rank-${rank}" title="実戦で絞る場合の優先順位。損益率で自動更新${rankBasis === 'structural' ? '（現在は成績差が無いため初期優先度: 実践Grok>ゆるめ>標準・fixed>risk>unit）' : ''}">第${rank}候補</span>`
-      : '';
+      : def.key === 'claude'
+        ? '<span class="obs-pf-rank" title="Grok推奨との比較用です。実戦候補順位とLINE通知には含めていません">比較用</span>'
+        : '';
     const practiceMeta = def.key === 'practice'
       ? `<span title="1銘柄あたり評価額の約${Math.round((gate && gate.positionPct ? gate.positionPct : 0.15) * 100)}%・同時最大${(gate && gate.maxPositions) || 4}本・空き枠は新規到達のみ・損切後${(gate && gate.slCooldownDays) || 14}日再エントリーなし・損切幅${Math.round(((gate && gate.maxSlPct) || 0.1) * 100)}%超は見送り">ルール: 評価額×${Math.round((gate && gate.positionPct ? gate.positionPct : 0.15) * 100)}% / 同時${(gate && gate.maxPositions) || 4}本 / 新規到達のみ</span>`
-      : '';
-    const holdListHtml = def.key === 'practice'
-      ? `<div class="grok-hold-inline">${renderPracticeHoldRows(listPracticePositions(obs, modeKey, stockMap))}</div>`
+      : def.key === 'claude'
+        ? `<span title="${def.hint}">ルール: 評価額×${Math.round((gate && gate.positionPct ? gate.positionPct : 0.15) * 100)}% / 同時${(gate && gate.maxPositions) || 6}本 / 毎回見直し</span>`
+        : '';
+    const holdListHtml = def.recommended
+      ? `<div class="grok-hold-inline">${renderProgramHoldRows(listProgramPositions(obs, modeKey, stockMap, def.key), def.key)}</div>`
       : '';
     return `
-      <div class="obs-pf-variant${def.recommended ? ' recommended' : ''}">
+      <div class="obs-pf-variant${def.recommended ? ' recommended' : ''}${def.key === 'claude' ? ' program-claude' : ''}">
         <div class="obs-pf-main">
           <span class="obs-pf-label${def.recommended ? ' recommended' : ''}" title="${def.hint}">${def.recommended ? '★ ' : ''}${def.label}</span>
           ${rankHtml}
-          <span class="obs-pf-equity ${cls}" title="初期資金 ${formatYen(initial)}円（仮想購入は統合買い候補のみ）">💰 評価額 <b>${formatYen(equity)}円</b> <small>(${totalPnl >= 0 ? '+' : ''}${formatYen(totalPnl)}円 / ${totalPnl >= 0 ? '+' : ''}${totalPct}%)</small></span>
+          <span class="obs-pf-equity ${cls}" title="初期資金 ${formatYen(initial)}円（仮想購入は${def.key === 'claude' ? '統合買い候補と確認候補' : '統合買い候補のみ'}）">💰 評価額 <b>${formatYen(equity)}円</b> <small>(${totalPnl >= 0 ? '+' : ''}${formatYen(totalPnl)}円 / ${totalPnl >= 0 ? '+' : ''}${totalPct}%)</small></span>
         </div>
         <div class="obs-pf-detail">
           <span>現金 ${formatYen(pf.cash)}円</span>
@@ -2826,17 +3088,18 @@ function handlePortfolioReset(e) {
   if (!mode) return;
   const label = mode === 'standard' ? '標準モード' : 'ゆるめモード';
   if (isLocalDevHost()) {
-    if (!confirm(`${label} の仮想資金（実践100万 / 検証3方式5,000万）を初期化します（観測カウント・決済履歴はそのまま）。よろしいですか？`)) return;
+    if (!confirm(`${label} の仮想資金（実践のGrok・Claude 各100万 / 検証3方式5,000万）と、GrokとClaudeの成績比較を初期化します（観測カウント・決済履歴はそのまま）。よろしいですか？`)) return;
     const obs = normalizeObs(state.buyTargetObservations || loadObservations());
     if (!obs.portfolio || typeof obs.portfolio !== 'object') obs.portfolio = {};
     obs.portfolio[mode] = emptyPortfolioBundleClient();
+    if (obs.duel) delete obs.duel[mode];
     saveObservations(obs);
     state.buyTargetObservations = obs;
     renderBuyTargetObservations();
   } else {
     // 公開ページの仮想資金は GitHub Actions 管理の共有データ（全端末共通）のため、
     // Actions の手動実行（reset_portfolio にチェック）でリセットする。
-    if (!confirm('仮想資金は全端末で共有しているため、GitHub Actions からリセットします。\n\nこれから開くページで「Run workflow」→「仮想資金…を初期化する」にチェック → 緑の「Run workflow」を押してください（実践100万・検証5,000万に戻り、数分で反映されます）。')) return;
+    if (!confirm('仮想資金は全端末で共有しているため、GitHub Actions からリセットします。\n\nこれから開くページで「Run workflow」→「仮想資金…を初期化する」にチェック → 緑の「Run workflow」を押してください（実践のGrok・Claudeは各100万、検証は5,000万に戻り、両者の成績比較も最初からになります。数分で反映されます）。')) return;
     window.open('https://github.com/p27dff96428v8m9-pixel/auto-kabu-screener/actions/workflows/update-market-data.yml', '_blank', 'noopener');
   }
 }
@@ -2906,11 +3169,12 @@ function renderBuyTargetObservations() {
     }
 
     const pfVariants = getPortfolioVariants(obs, modeKey);
-    const activeSorted = [...data.active].sort((a, b) => {
-      const aHeld = pfVariants && pfVariants.practice && pfVariants.practice.positions && pfVariants.practice.positions[a.code] ? 0 : 1;
-      const bHeld = pfVariants && pfVariants.practice && pfVariants.practice.positions && pfVariants.practice.positions[b.code] ? 0 : 1;
-      return aHeld - bHeld;
-    });
+    const programPosition = (programKey, code) => {
+      const pf = pfVariants && pfVariants[programKey];
+      return (pf && pf.positions && pf.positions[code]) || null;
+    };
+    const heldOrder = (code) => (programPosition('practice', code) ? 0 : programPosition('claude', code) ? 1 : 2);
+    const activeSorted = [...data.active].sort((a, b) => heldOrder(a.code) - heldOrder(b.code));
     listEl.innerHTML = activeSorted.map((item) => {
       const latest = stockMap[item.code];
       const curP = latest ? Number(latest.price) : null;
@@ -2923,7 +3187,9 @@ function renderBuyTargetObservations() {
       }
       const sigCls = signalClass(item.signal);
       // 保有中の方式を列挙してバッジ表示（資金不足等で一部方式のみ保有もあり得る）
-      const heldDefs = PF_VARIANT_DEFS.map((d) => ({ key: d.key, short: d.short, recommended: d.recommended }));
+      // Claude推奨は観測とは別に売買を決めるので、ここには入れず専用のバッジで示す
+      const heldDefs = PF_VARIANT_DEFS.filter((d) => d.key !== 'claude');
+      const claudePos = programPosition('claude', item.code);
       const heldList = heldDefs.filter((d) => {
         const pf = pfVariants && pfVariants[d.key];
         return pf && pf.positions && pf.positions[item.code];
@@ -2947,13 +3213,18 @@ function renderBuyTargetObservations() {
           return `${d.short}: ${formatYen(pos.investedAmount)}円`;
         }).join(' / ');
         heldHtml = `<span class="obs-held" title="保有中: ${detail}（他方式は資金不足・計算不能等でスキップ）">💰保有(${heldList.map((d) => d.short).join('・')})</span>`;
+      } else if (claudePos) {
+        heldHtml = '';
       } else if (cat !== '統合買い候補') {
         heldHtml = `<span class="obs-held none" title="${cat}は仮想購入対象外（対照群として観測のみ。購入は統合買い候補のみ＝2026-08-12〜。確認候補は期待値マイナスが観測で確認済み）">観測のみ</span>`;
       } else {
         heldHtml = `<span class="obs-held none" title="統合買い候補だが資金不足・同時保有上限などで仮想購入されませんでした">未購入</span>`;
       }
+      if (claudePos) {
+        heldHtml += `<span class="obs-held grok program-claude" title="実践(Claude Code推奨)で保有中（投入 ${formatYen(claudePos.investedAmount)}円）">★Claude保有</span>`;
+      }
       return `
-        <div class="obs-card${grokHeld ? ' grok-held' : ''}" data-code="${item.code}">
+        <div class="obs-card${grokHeld ? ' grok-held' : claudePos ? ' grok-held program-claude' : ''}" data-code="${item.code}">
           <div class="obs-card-head">
             <strong>${item.code}</strong>
             <span class="obs-name">${item.name || ''}</span>
@@ -2978,7 +3249,9 @@ function renderBuyTargetObservations() {
 
   renderPanel('standard', listStd, sumStd);
   renderPanel('relax', listRel, sumRel);
-  renderGrokHoldingsPanel(obs, stockMap);
+  renderProgramDuelPanel(obs);
+  renderProgramHoldingsPanel(obs, stockMap, 'practice');
+  renderProgramHoldingsPanel(obs, stockMap, 'claude');
 
   // === 別スペース: 利確・損切 決済済み銘柄の表示 ===
   renderClosedBuyTargetHistory(obs);
@@ -3000,7 +3273,7 @@ function renderBuyTargetObservations() {
       const pfm = (obs.portfolio && obs.portfolio[modeKey]) || {};
       return PF_VARIANT_DEFS.map((d) => {
         const pf = pfm[d.key] || {};
-        return `${d.recommended ? '★' : ''}${d.short} 利確${Number(pf.tpCount) || 0}/損切${Number(pf.slCount) || 0}`;
+        return `<span class="obs-total-seg">${d.recommended ? '★' : ''}${d.short} 利確${Number(pf.tpCount) || 0}/損切${Number(pf.slCount) || 0}</span>`;
       }).join(' ｜ ');
     };
     const sLine = vcLine('standard');
@@ -3218,6 +3491,7 @@ function handleObsReset(e) {
   // 観測中銘柄を消すと保有ポジションが決済不能になるため、仮想資金も一緒に初期化する
   if (!obs.portfolio || typeof obs.portfolio !== 'object') obs.portfolio = {};
   obs.portfolio[mode] = emptyPortfolioBundleClient();
+  if (obs.duel) delete obs.duel[mode];
   saveObservations(obs);
   state.buyTargetObservations = normalizeObs(obs);
   renderBuyTargetObservations();
